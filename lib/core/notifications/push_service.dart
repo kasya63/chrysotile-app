@@ -13,6 +13,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:chrysotile_app/core/api/chrysotile_api.dart';
 
+enum PushRegistrationResult {
+  registered,
+  denied,
+  noApnsToken,
+  unavailable,
+  failed,
+}
+
 const _topicsPrefsKey = 'push_topics';
 const _defaultTopics = ['cat_glavnye'];
 
@@ -28,6 +36,7 @@ class PushService {
   final _local = FlutterLocalNotificationsPlugin();
   bool _ready = false;
   String? _token;
+  StreamSubscription<String>? _tokenRefreshSub;
 
   final StreamController<int> _openPostController =
       StreamController<int>.broadcast();
@@ -85,18 +94,35 @@ class PushService {
     FirebaseMessaging.onMessage.listen(_showForeground);
     FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageOpen);
 
-    final initial = await messaging.getInitialMessage();
-    if (initial != null) {
-      _handleMessageOpen(initial);
-    }
-
     _ready = true;
+
+    // With the UIScene lifecycle (SceneDelegate) getInitialMessage() can
+    // never complete on iOS. Awaiting it here used to leave push stuck in
+    // "initializing" forever, so registration never ran. Fetch it in the
+    // background with a timeout; the short delay lets main.dart subscribe
+    // to [openPostRequests] first.
+    unawaited(
+      Future<void>.delayed(const Duration(milliseconds: 500), () async {
+        try {
+          final initial = await messaging
+              .getInitialMessage()
+              .timeout(const Duration(seconds: 5));
+          if (initial != null) {
+            _handleMessageOpen(initial);
+          }
+        } catch (_) {
+          // Timed out or unavailable: the app simply opens normally.
+        }
+      }),
+    );
+
     return true;
   }
 
-  Future<bool> requestPermissionAndRegister() async {
+  /// Asks for permission (if needed) and registers this device for push.
+  Future<PushRegistrationResult> requestPermissionAndRegister() async {
     if (!_ready) {
-      return false;
+      return PushRegistrationResult.unavailable;
     }
 
     final settings = await FirebaseMessaging.instance.requestPermission(
@@ -104,31 +130,77 @@ class PushService {
       badge: true,
       sound: true,
     );
-
-    final enabled = settings.authorizationStatus == AuthorizationStatus.authorized ||
-        settings.authorizationStatus == AuthorizationStatus.provisional;
-
-    if (!enabled) {
-      return false;
+    if (!_isAuthorized(settings.authorizationStatus)) {
+      return PushRegistrationResult.denied;
     }
+    return _register();
+  }
 
-    final token = await FirebaseMessaging.instance.getToken();
-    if (token == null || token.isEmpty) {
-      return false;
+  /// Called on app start: re-registers silently when permission was already
+  /// granted earlier, so topics and the backend stay in sync after reinstall
+  /// or token rotation. Never shows the permission prompt.
+  Future<void> registerIfAlreadyAllowed() async {
+    if (!_ready) {
+      return;
     }
+    try {
+      final settings =
+          await FirebaseMessaging.instance.getNotificationSettings();
+      if (_isAuthorized(settings.authorizationStatus)) {
+        await _register();
+      }
+    } catch (error, stack) {
+      debugPrint('Silent push registration failed: $error\n$stack');
+    }
+  }
 
-    _token = token;
-    final topics = await loadTopics();
-    await _syncTopics(topics);
-    await _registerDevice(token, topics);
+  bool _isAuthorized(AuthorizationStatus status) =>
+      status == AuthorizationStatus.authorized ||
+      status == AuthorizationStatus.provisional;
 
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-      _token = newToken;
-      final currentTopics = await loadTopics();
-      await _registerDevice(newToken, currentTopics);
-    });
+  Future<PushRegistrationResult> _register() async {
+    try {
+      final messaging = FirebaseMessaging.instance;
 
-    return true;
+      // On iOS the FCM token exists only after APNs hands out its own token;
+      // calling getToken() earlier throws "apns-token-not-set".
+      if (!kIsWeb && Platform.isIOS) {
+        String? apns;
+        for (var i = 0; i < 20 && apns == null; i++) {
+          apns = await messaging.getAPNSToken();
+          if (apns == null) {
+            await Future<void>.delayed(const Duration(milliseconds: 500));
+          }
+        }
+        if (apns == null) {
+          return PushRegistrationResult.noApnsToken;
+        }
+      }
+
+      final token = await messaging.getToken();
+      if (token == null || token.isEmpty) {
+        return PushRegistrationResult.failed;
+      }
+
+      _token = token;
+      final topics = await loadTopics();
+      await _syncTopics(topics);
+      await _registerDevice(token, topics);
+
+      _tokenRefreshSub ??= messaging.onTokenRefresh.listen((newToken) async {
+        _token = newToken;
+        try {
+          await _registerDevice(newToken, await loadTopics());
+        } catch (error, stack) {
+          debugPrint('Token refresh registration failed: $error\n$stack');
+        }
+      });
+
+      return PushRegistrationResult.registered;
+    } catch (error, stack) {
+      debugPrint('Push registration failed: $error\n$stack');
+      return PushRegistrationResult.failed;
+    }
   }
 
   Future<List<String>> loadTopics() async {
@@ -141,12 +213,22 @@ class PushService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_topicsPrefsKey, normalized);
 
-    if (!_ready || _token == null) {
+    if (!_ready) {
+      return;
+    }
+    if (_token == null) {
+      // Not registered yet in this run: register now if the user already
+      // allowed notifications; _register() syncs the saved topics.
+      await registerIfAlreadyAllowed();
       return;
     }
 
-    await _syncTopics(normalized);
-    await _registerDevice(_token!, normalized);
+    try {
+      await _syncTopics(normalized);
+      await _registerDevice(_token!, normalized);
+    } catch (error, stack) {
+      debugPrint('Topic sync failed: $error\n$stack');
+    }
   }
 
   Future<void> _syncTopics(List<String> topics) async {

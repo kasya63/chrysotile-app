@@ -59,20 +59,26 @@ class NotificationsScreen extends ConsumerWidget {
                 }
                 return FilledButton.tonal(
                   onPressed: () async {
-                    final ok = await ref
+                    final result = await ref
                         .read(pushServiceProvider)
                         .requestPermissionAndRegister();
                     if (!context.mounted) {
                       return;
                     }
+                    final message = switch (result) {
+                      PushRegistrationResult.registered =>
+                        'Уведомления включены',
+                      PushRegistrationResult.denied =>
+                        'Уведомления запрещены. Разрешите их в Настройках iPhone → Chrysotile News.',
+                      PushRegistrationResult.noApnsToken =>
+                        'Не удалось подключиться к серверу уведомлений Apple. Проверьте интернет и попробуйте ещё раз.',
+                      PushRegistrationResult.unavailable =>
+                        'Уведомления сейчас недоступны.',
+                      PushRegistrationResult.failed =>
+                        'Не удалось включить уведомления. Попробуйте ещё раз.',
+                    };
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          ok
-                              ? 'Уведомления включены'
-                              : 'Разрешение не выдано',
-                        ),
-                      ),
+                      SnackBar(content: Text(message)),
                     );
                   },
                   child: const Text('Включить уведомления'),

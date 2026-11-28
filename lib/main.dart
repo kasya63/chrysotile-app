@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chrysotile_app/core/notifications/push_service.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
@@ -32,6 +34,7 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
       }
 
       final push = ref.read(pushServiceProvider);
+      unawaited(push.registerIfAlreadyAllowed());
       push.openPostRequests.listen((postId) {
         final nav = navigatorKey.currentState;
         if (nav == null) {
