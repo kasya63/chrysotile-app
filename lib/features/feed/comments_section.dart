@@ -2,6 +2,7 @@ import 'package:chrysotile_app/core/models/auth_models.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:chrysotile_app/features/auth/login_screen.dart';
 import 'package:chrysotile_app/features/feed/feed_providers.dart';
+import 'package:chrysotile_app/features/feed/moderation_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -114,11 +115,64 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
     }
   }
 
+  Future<void> _report(ArticleComment comment) async {
+    final result = await showDialog<({String reason, String details})>(
+      context: context,
+      builder: (_) => const _ReportCommentDialog(),
+    );
+    if (result == null) {
+      return;
+    }
+    try {
+      await ref.read(moderationProvider.notifier).report(
+            comment,
+            reason: result.reason,
+            details: result.details,
+          );
+      _toast('Жалоба отправлена, редакция рассмотрит её в течение 24 часов');
+    } catch (_) {
+      _toast(
+        'Комментарий скрыт, но жалобу отправить не удалось. '
+        'Попробуйте позже или напишите в «Обратную связь».',
+      );
+    }
+  }
+
+  Future<void> _block(ArticleComment comment) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Заблокировать ${comment.author}?'),
+        content: const Text(
+          'Вы больше не увидите комментарии этого пользователя. '
+          'Редакция получит уведомление и проверит его комментарии. '
+          'Разблокировать можно в Профиле → «Заблокированные пользователи».',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Заблокировать'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await ref.read(moderationProvider.notifier).block(comment);
+    _toast('Пользователь заблокирован');
+  }
+
   @override
   Widget build(BuildContext context) {
     final comments = ref.watch(commentsProvider(widget.postId));
     final loggedIn = ref.watch(isLoggedInProvider);
     final me = ref.watch(authControllerProvider).valueOrNull;
+    final moderation = ref.watch(moderationProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +252,14 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
           ),
           error: (error, _) =>
               const Text('Не удалось загрузить комментарии'),
-          data: (items) {
+          data: (all) {
+            final items = all
+                .where(
+                  (comment) =>
+                      !moderation.hiddenCommentIds.contains(comment.id) &&
+                      !moderation.isBlocked(comment.authorId),
+                )
+                .toList();
             if (items.isEmpty) {
               return Text(
                 'Пока нет комментариев',
@@ -218,6 +279,8 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
                           comment.authorId == me.id,
                       onEdit: () => _edit(comment),
                       onDelete: () => _delete(comment),
+                      onReport: () => _report(comment),
+                      onBlock: () => _block(comment),
                     ),
                   )
                   .toList(),
@@ -235,12 +298,16 @@ class _CommentTile extends StatelessWidget {
     required this.isOwn,
     required this.onEdit,
     required this.onDelete,
+    required this.onReport,
+    required this.onBlock,
   });
 
   final ArticleComment comment;
   final bool isOwn;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onReport;
+  final VoidCallback onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -267,28 +334,60 @@ class _CommentTile extends StatelessWidget {
                       color: soft,
                     ),
               ),
-              if (isOwn)
-                PopupMenuButton<String>(
-                  tooltip: 'Действия',
-                  icon: Icon(Icons.more_vert, color: soft),
-                  onSelected: (value) {
-                    if (value == 'edit') {
+              PopupMenuButton<String>(
+                tooltip: 'Действия',
+                icon: Icon(Icons.more_vert, color: soft),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'edit':
                       onEdit();
-                    } else if (value == 'delete') {
+                    case 'delete':
                       onDelete();
-                    }
-                  },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem<String>(
-                      value: 'edit',
-                      child: Text('Редактировать'),
-                    ),
-                    PopupMenuItem<String>(
-                      value: 'delete',
-                      child: Text('Удалить'),
-                    ),
-                  ],
-                ),
+                    case 'report':
+                      onReport();
+                    case 'block':
+                      onBlock();
+                  }
+                },
+                itemBuilder: (context) => isOwn
+                    ? const [
+                        PopupMenuItem<String>(
+                          value: 'edit',
+                          child: Text('Редактировать'),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Text('Удалить'),
+                        ),
+                      ]
+                    : [
+                        const PopupMenuItem<String>(
+                          value: 'report',
+                          child: ListTile(
+                            leading: Icon(Icons.flag_outlined),
+                            title: Text('Пожаловаться'),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        if (comment.authorId != 0)
+                          PopupMenuItem<String>(
+                            value: 'block',
+                            child: ListTile(
+                              leading: Icon(
+                                Icons.block,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              title: Text(
+                                'Заблокировать пользователя',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                      ],
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -341,6 +440,85 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
         FilledButton(
           onPressed: () => Navigator.pop(context, _controller.text),
           child: const Text('Сохранить'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportCommentDialog extends StatefulWidget {
+  const _ReportCommentDialog();
+
+  @override
+  State<_ReportCommentDialog> createState() => _ReportCommentDialogState();
+}
+
+class _ReportCommentDialogState extends State<_ReportCommentDialog> {
+  final _details = TextEditingController();
+  String _reason = reportReasons.first;
+
+  @override
+  void dispose() {
+    _details.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Пожаловаться на комментарий'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RadioGroup<String>(
+              groupValue: _reason,
+              onChanged: (value) {
+                if (value != null) setState(() => _reason = value);
+              },
+              child: Column(
+                children: [
+                  for (final reason in reportReasons)
+                    RadioListTile<String>(
+                      value: reason,
+                      title: Text(reason),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _details,
+              minLines: 2,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Комментарий (необязательно)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Комментарий будет скрыт у вас. Редакция рассмотрит жалобу '
+              'в течение 24 часов.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Отмена'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(
+            context,
+            (reason: _reason, details: _details.text),
+          ),
+          child: const Text('Отправить'),
         ),
       ],
     );

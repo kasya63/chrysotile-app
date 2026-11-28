@@ -122,6 +122,13 @@ List<_MdBlock> _parseMarkdownLite(String source) {
       continue;
     }
 
+    final bullet = RegExp(r'^[-*]\s+(.+)$').firstMatch(line.trimLeft());
+    if (bullet != null) {
+      flushParagraph();
+      blocks.add(_ParagraphBlock('•  ${_stripInlineMd(bullet.group(1)!)}'));
+      continue;
+    }
+
     if (paragraph.isNotEmpty) {
       paragraph.write(' ');
     }

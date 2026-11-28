@@ -4,7 +4,7 @@ import 'package:integration_test/integration_test.dart';
 
 /// Same check as test/legal_assets_test.dart, but runs inside the real app
 /// bundle on a device or simulator:
-///   flutter test integration_test/legal_assets_test.dart -d <device-id>
+///   `flutter test integration_test/legal_assets_test.dart -d DEVICE_ID`
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

@@ -7,6 +7,7 @@ import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
 import 'package:chrysotile_app/core/theme/theme_mode_provider.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:chrysotile_app/features/auth/login_screen.dart';
+import 'package:chrysotile_app/features/profile/blocked_users_screen.dart';
 import 'package:chrysotile_app/features/profile/edit_profile_screen.dart';
 import 'package:chrysotile_app/features/profile/feedback_screen.dart';
 import 'package:chrysotile_app/features/profile/notifications_screen.dart';
@@ -151,6 +152,16 @@ class ProfileScreen extends ConsumerWidget {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const FeedbackScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _MenuItem(
+                    label: 'Заблокированные пользователи',
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const BlockedUsersScreen(),
                         ),
                       );
                     },
