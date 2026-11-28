@@ -2,6 +2,7 @@ import 'package:chrysotile_app/core/notifications/push_service.dart';
 import 'package:chrysotile_app/firebase_options.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const notificationTopicOptions = <MapEntry<String, String>>[
@@ -24,7 +25,27 @@ class NotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Уведомления'),
+        // Hidden diagnostics: long-press the title to copy this device's
+        // FCM token (for sending a test push to one device from Firebase).
+        title: GestureDetector(
+          onLongPress: () async {
+            final token = ref.read(pushServiceProvider).token;
+            final messenger = ScaffoldMessenger.of(context);
+            if (token == null) {
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Токена нет: сначала включите уведомления'),
+                ),
+              );
+              return;
+            }
+            await Clipboard.setData(ClipboardData(text: token));
+            messenger.showSnackBar(
+              const SnackBar(content: Text('Токен устройства скопирован')),
+            );
+          },
+          child: const Text('Уведомления'),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
