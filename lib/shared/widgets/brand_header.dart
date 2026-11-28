@@ -13,13 +13,16 @@ class BrandHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 8),
       child: Row(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+          // Transparent logo; a lighter variant keeps it readable on the
+          // dark background instead of showing a white tile.
+          Padding(
+            padding: const EdgeInsets.only(left: 6),
             child: Image.asset(
-              'assets/logo_ch.png',
-              width: 44,
-              height: 39,
-              fit: BoxFit.cover,
+              isDark
+                  ? 'assets/branding/logo_header_dark.png'
+                  : 'assets/branding/logo_header_light.png',
+              height: 28,
+              fit: BoxFit.contain,
             ),
           ),
           const SizedBox(width: 12),

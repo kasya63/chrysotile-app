@@ -1,7 +1,7 @@
 name: chrysotile_app
 description: "Chrysotile mobile news reader for iOS and Android."
 publish_to: 'none'
-version: 1.0.4+8
+version: 1.0.4+9
 
 environment:
   sdk: ^3.12.2
@@ -47,16 +47,16 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   color: "#FFFFFF"
-  image: assets/icon.png
+  image: assets/branding/splash_logo_light.png
   color_dark: "#0E1420"
-  image_dark: assets/icon.png
+  image_dark: assets/branding/splash_logo_dark.png
   android_12:
     color: "#FFFFFF"
     icon_background_color: "#FFFFFF"
-    image: assets/icon.png
+    image: assets/branding/splash_logo_light.png
     color_dark: "#0E1420"
     icon_background_color_dark: "#0E1420"
-    image_dark: assets/icon.png
+    image_dark: assets/branding/splash_logo_dark.png
   ios: true
   android: true
 
