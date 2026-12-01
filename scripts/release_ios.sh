@@ -5,7 +5,9 @@
 #   scripts/release_ios.sh                  # build+1 (версия не меняется), сборка, загрузка
 #   scripts/release_ios.sh --name 1.0.3     # новая версия 1.0.3+1
 #   scripts/release_ios.sh --no-upload      # только собрать .ipa
-#   scripts/release_ios.sh --no-git         # не коммитить / не тегировать / не пушить
+#   scripts/release_ios.sh --no-git         # не коммитить / не тегировать
+#   scripts/release_ios.sh --push           # после коммита и тега ещё и запушить
+# По умолчанию скрипт коммитит и ставит тег локально, но не пушит.
 #
 # Для загрузки нужны (один раз):
 #   export APPLE_ID="ваш@apple.id"
@@ -14,12 +16,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-NEW_NAME=""; UPLOAD=1; GIT=1
+NEW_NAME=""; UPLOAD=1; GIT=1; PUSH=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --name) NEW_NAME="${2:?укажите версию, например 1.0.3}"; shift 2 ;;
     --no-upload) UPLOAD=0; shift ;;
     --no-git) GIT=0; shift ;;
+    --push) PUSH=1; shift ;;
     *) echo "Неизвестный параметр: $1"; exit 1 ;;
   esac
 done
@@ -61,7 +64,11 @@ if [[ "$GIT" == 1 ]]; then
   git add pubspec.yaml
   git commit -m "Release iOS $VERSION" || true
   git tag -f "v$VERSION"
-  git push origin HEAD --tags
+  if [[ "$PUSH" == 1 ]]; then
+    git push origin HEAD "v$VERSION"
+  else
+    echo "==> Коммит и тег v$VERSION созданы локально. Запушить: git push origin HEAD v$VERSION"
+  fi
 fi
 echo "==> Готово: $VERSION"
 echo "Напоминание: в App Store Connect поле «Версия» должно быть $NAME."
