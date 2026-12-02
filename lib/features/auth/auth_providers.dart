@@ -46,20 +46,37 @@ class AuthController extends AsyncNotifier<AuthUser?> {
     }
   }
 
+  /// One-step sign-up: name, surname and an optional photo are saved
+  /// right away, so «Редактировать профиль» is never empty afterwards.
   Future<void> register({
     required String email,
     required String password,
-    required String name,
+    required String firstName,
+    String lastName = '',
+    String? avatarPath,
   }) async {
     state = const AsyncLoading();
     try {
-      final session = await ref.read(apiProvider).register(
-            email: email,
-            password: password,
-            name: name,
-          );
+      final api = ref.read(apiProvider);
+      final session = await api.register(
+        email: email,
+        password: password,
+        firstName: firstName,
+        lastName: lastName,
+      );
       await ref.read(tokenStorageProvider).writeToken(session.token);
-      final me = await ref.read(apiProvider).fetchMe();
+      // Also covers a server that still ignores first/last name on sign-up.
+      try {
+        await api.updateMe(
+          firstName: firstName,
+          lastName: lastName,
+          avatarPath: avatarPath,
+        );
+      } catch (_) {
+        // The account exists and the user is signed in; the name/photo can
+        // still be fixed later in «Редактировать профиль».
+      }
+      final me = await api.fetchMe();
       state = AsyncData(me);
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);

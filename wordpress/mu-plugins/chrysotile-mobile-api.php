@@ -396,6 +396,18 @@ final class Chrysotile_Mobile_API {
 		$password = (string) $request->get_param( 'password' );
 		$name     = sanitize_text_field( (string) $request->get_param( 'name' ) );
 
+		// 1.1+: the app sends first/last name separately. Older builds send only
+		// `name` — then it becomes the first name so the profile is not empty.
+		$first_name = sanitize_text_field( (string) $request->get_param( 'first_name' ) );
+		$last_name  = sanitize_text_field( (string) $request->get_param( 'last_name' ) );
+		if ( '' === $first_name && '' === $last_name && '' !== $name ) {
+			$first_name = $name;
+		}
+		$full_name = trim( $first_name . ' ' . $last_name );
+		if ( '' !== $full_name ) {
+			$name = $full_name;
+		}
+
 		if ( ! is_email( $email ) ) {
 			return new WP_REST_Response( array( 'message' => 'Некорректный email.' ), 400 );
 		}
@@ -426,6 +438,9 @@ final class Chrysotile_Mobile_API {
 				'user_email'   => $email,
 				'user_pass'    => $password,
 				'display_name' => '' !== $name ? $name : $username,
+				'nickname'     => '' !== $name ? $name : $username,
+				'first_name'   => $first_name,
+				'last_name'    => $last_name,
 				'role'         => 'subscriber',
 			)
 		);

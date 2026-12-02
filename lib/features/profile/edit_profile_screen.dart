@@ -28,8 +28,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void initState() {
     super.initState();
     final user = ref.read(authControllerProvider).valueOrNull;
-    _firstNameController = TextEditingController(text: user?.firstName ?? '');
-    _lastNameController = TextEditingController(text: user?.lastName ?? '');
+    // Accounts created before 1.1 have only a display name — show it as the
+    // first name instead of empty fields.
+    final hasParts = (user?.firstName.isNotEmpty ?? false) ||
+        (user?.lastName.isNotEmpty ?? false);
+    _firstNameController = TextEditingController(
+      text: hasParts ? user!.firstName : (user?.displayName ?? ''),
+    );
+    _lastNameController = TextEditingController(
+      text: hasParts ? user!.lastName : '',
+    );
   }
 
   @override

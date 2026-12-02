@@ -126,14 +126,19 @@ class ChrysotileApi {
   Future<AuthSession> register({
     required String email,
     required String password,
-    required String name,
+    required String firstName,
+    String lastName = '',
   }) async {
+    final name = '$firstName $lastName'.trim();
     final response = await _dio.post<Map<String, dynamic>>(
       '/auth/register',
       data: {
         'email': email,
         'password': password,
+        // `name` keeps older server versions working.
         'name': name,
+        'first_name': firstName,
+        'last_name': lastName,
       },
     );
     final data = response.data ?? {};
