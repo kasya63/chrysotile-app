@@ -219,6 +219,18 @@ final class Chrysotile_Mobile_API {
 
 		register_rest_route(
 			self::NS,
+			'/comments/(?P<id>\d+)/vote',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( self::class, 'vote_comment' ),
+				'permission_callback' => static function () {
+					return is_user_logged_in();
+				},
+			)
+		);
+
+		register_rest_route(
+			self::NS,
 			'/posts/(?P<id>\d+)/comments',
 			array(
 				array(
@@ -797,6 +809,27 @@ final class Chrysotile_Mobile_API {
 			return new WP_REST_Response( array( 'message' => 'Слишком длинный комментарий.' ), 400 );
 		}
 
+		// Replies: one level only. A reply to a reply is attached to the
+		// top-level comment of that thread (the app adds «@Имя» to the text).
+		if ( $parent > 0 ) {
+			$parent_comment = get_comment( $parent );
+			if ( ! $parent_comment instanceof WP_Comment
+				|| (int) $parent_comment->comment_post_ID !== $post_id
+				|| '1' !== (string) $parent_comment->comment_approved ) {
+				return new WP_REST_Response( array( 'message' => 'Комментарий, на который вы отвечаете, не найден.' ), 400 );
+			}
+			$guard = 0;
+			while ( (int) $parent_comment->comment_parent > 0 && $guard < 10 ) {
+				$up = get_comment( (int) $parent_comment->comment_parent );
+				if ( ! $up instanceof WP_Comment ) {
+					break;
+				}
+				$parent_comment = $up;
+				++$guard;
+			}
+			$parent = (int) $parent_comment->comment_ID;
+		}
+
 		$comment_id = wp_insert_comment(
 			array(
 				'comment_post_ID'      => $post_id,
@@ -910,8 +943,44 @@ final class Chrysotile_Mobile_API {
 		);
 	}
 
+	/**
+	 * Like / dislike: value 1, -1 or 0 (remove). One vote per user, stored
+	 * in comment meta `chrysotile_votes` as [user_id => value].
+	 */
+	public static function vote_comment( WP_REST_Request $request ) {
+		$comment = get_comment( (int) $request->get_param( 'id' ) );
+		if ( ! $comment instanceof WP_Comment || '1' !== (string) $comment->comment_approved ) {
+			return new WP_REST_Response( array( 'message' => 'Comment not found.' ), 404 );
+		}
+
+		$value = (int) $request->get_param( 'value' );
+		if ( ! in_array( $value, array( -1, 0, 1 ), true ) ) {
+			return new WP_REST_Response( array( 'message' => 'Bad value.' ), 400 );
+		}
+
+		$user_id = get_current_user_id();
+		$votes   = get_comment_meta( (int) $comment->comment_ID, 'chrysotile_votes', true );
+		$votes   = is_array( $votes ) ? $votes : array();
+		if ( 0 === $value ) {
+			unset( $votes[ $user_id ] );
+		} else {
+			$votes[ $user_id ] = $value;
+		}
+		update_comment_meta( (int) $comment->comment_ID, 'chrysotile_votes', $votes );
+
+		return new WP_REST_Response( self::format_comment( $comment ), 200 );
+	}
+
 	private static function format_comment( WP_Comment $comment ): array {
+		$votes   = get_comment_meta( (int) $comment->comment_ID, 'chrysotile_votes', true );
+		$votes   = is_array( $votes ) ? $votes : array();
+		$counts  = array_count_values( array_map( 'intval', $votes ) );
+		$user_id = get_current_user_id();
+
 		return array(
+			'likes'        => (int) ( $counts[1] ?? 0 ),
+			'dislikes'     => (int) ( $counts[-1] ?? 0 ),
+			'my_vote'      => $user_id > 0 ? (int) ( $votes[ $user_id ] ?? 0 ) : 0,
 			'id'           => (int) $comment->comment_ID,
 			'post_id'      => (int) $comment->comment_post_ID,
 			'parent'       => (int) $comment->comment_parent,

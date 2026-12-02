@@ -68,6 +68,9 @@ class ArticleComment {
     required this.date,
     required this.dateDisplay,
     required this.status,
+    this.likes = 0,
+    this.dislikes = 0,
+    this.myVote = 0,
   });
 
   factory ArticleComment.fromJson(Map<String, dynamic> json) {
@@ -81,6 +84,28 @@ class ArticleComment {
       date: json['date'] as String? ?? '',
       dateDisplay: json['date_display'] as String? ?? '',
       status: json['status'] as String? ?? 'approved',
+      likes: json['likes'] as int? ?? 0,
+      dislikes: json['dislikes'] as int? ?? 0,
+      myVote: json['my_vote'] as int? ?? 0,
+    );
+  }
+
+  ArticleComment withVote(int vote) {
+    var l = likes - (myVote == 1 ? 1 : 0) + (vote == 1 ? 1 : 0);
+    var d = dislikes - (myVote == -1 ? 1 : 0) + (vote == -1 ? 1 : 0);
+    return ArticleComment(
+      id: id,
+      postId: postId,
+      parent: parent,
+      author: author,
+      authorId: authorId,
+      content: content,
+      date: date,
+      dateDisplay: dateDisplay,
+      status: status,
+      likes: l < 0 ? 0 : l,
+      dislikes: d < 0 ? 0 : d,
+      myVote: vote,
     );
   }
 
@@ -93,6 +118,11 @@ class ArticleComment {
   final String date;
   final String dateDisplay;
   final String status;
+  final int likes;
+  final int dislikes;
+
+  /// 1 — liked, -1 — disliked, 0 — no vote by the current user.
+  final int myVote;
 
   bool get isPending => status == 'pending';
 }

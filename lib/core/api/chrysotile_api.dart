@@ -251,6 +251,18 @@ class ChrysotileApi {
     return ArticleComment.fromJson(response.data ?? {});
   }
 
+  /// [value]: 1 like, -1 dislike, 0 remove the vote.
+  Future<ArticleComment> voteComment({
+    required int commentId,
+    required int value,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/comments/$commentId/vote',
+      data: {'value': value},
+    );
+    return ArticleComment.fromJson(response.data ?? {});
+  }
+
   Future<void> deleteComment(int commentId) async {
     await _dio.delete<void>('/comments/$commentId');
   }
