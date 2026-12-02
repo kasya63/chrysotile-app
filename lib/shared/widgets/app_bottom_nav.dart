@@ -1,5 +1,15 @@
+import 'package:chrysotile_app/core/config/app_config.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+
+/// Tabs in the order of MainShell; «Видео» only in the video test build.
+const _items = [
+  (Icons.home_outlined, Icons.home_rounded, 'Главная'),
+  if (AppConfig.videoTest)
+    (Icons.smart_display_outlined, Icons.smart_display, 'Видео'),
+  (Icons.bookmark_border_rounded, Icons.bookmark_rounded, 'Закладки'),
+  (Icons.grid_view_outlined, Icons.grid_view_rounded, 'Ещё'),
+];
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -42,36 +52,17 @@ class AppBottomNav extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _NavItem(
-                  icon: Icons.home_outlined,
-                  selectedIcon: Icons.home_rounded,
-                  label: 'Главная',
-                  selected: selectedIndex == 0,
-                  activeColor: active,
-                  inactiveColor: inactive,
-                  animate: !disableAnimations,
-                  onTap: () => onSelected(0),
-                ),
-                _NavItem(
-                  icon: Icons.bookmark_border_rounded,
-                  selectedIcon: Icons.bookmark_rounded,
-                  label: 'Закладки',
-                  selected: selectedIndex == 1,
-                  activeColor: active,
-                  inactiveColor: inactive,
-                  animate: !disableAnimations,
-                  onTap: () => onSelected(1),
-                ),
-                _NavItem(
-                  icon: Icons.grid_view_outlined,
-                  selectedIcon: Icons.grid_view_rounded,
-                  label: 'Ещё',
-                  selected: selectedIndex == 2,
-                  activeColor: active,
-                  inactiveColor: inactive,
-                  animate: !disableAnimations,
-                  onTap: () => onSelected(2),
-                ),
+                for (final (i, item) in _items.indexed)
+                  _NavItem(
+                    icon: item.$1,
+                    selectedIcon: item.$2,
+                    label: item.$3,
+                    selected: selectedIndex == i,
+                    activeColor: active,
+                    inactiveColor: inactive,
+                    animate: !disableAnimations,
+                    onTap: () => onSelected(i),
+                  ),
               ],
             ),
           ),
