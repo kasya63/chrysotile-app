@@ -3,6 +3,8 @@ class PostImage {
     required this.url,
     required this.width,
     required this.height,
+    this.focalX,
+    this.focalY,
   });
 
   factory PostImage.fromJson(Map<String, dynamic>? json) {
@@ -14,6 +16,8 @@ class PostImage {
       url: json['url'] as String? ?? '',
       width: json['width'] as int? ?? 0,
       height: json['height'] as int? ?? 0,
+      focalX: (json['focal_x'] as num?)?.toDouble(),
+      focalY: (json['focal_y'] as num?)?.toDouble(),
     );
   }
 
@@ -21,12 +25,20 @@ class PostImage {
   final int width;
   final int height;
 
+  /// Point the editor marked as most important (0..1), or null.
+  final double? focalX;
+  final double? focalY;
+
+  bool get hasFocal => focalX != null && focalY != null;
+
   bool get hasUrl => url.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
         'url': url,
         'width': width,
         'height': height,
+        if (focalX != null) 'focal_x': focalX,
+        if (focalY != null) 'focal_y': focalY,
       };
 }
 

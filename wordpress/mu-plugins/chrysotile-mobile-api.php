@@ -1134,11 +1134,22 @@ final class Chrysotile_Mobile_API {
 			return null;
 		}
 
-		return array(
+		$image = array(
 			'url'    => $src[0],
 			'width'  => (int) $src[1],
 			'height' => (int) $src[2],
 		);
+
+		// Focal point set by the editor (chrysotile-focal-point.php), 0..1.
+		if ( class_exists( 'Chrysotile_Focal_Point' ) ) {
+			$focal = Chrysotile_Focal_Point::get( $thumb_id );
+			if ( null !== $focal ) {
+				$image['focal_x'] = $focal[0];
+				$image['focal_y'] = $focal[1];
+			}
+		}
+
+		return $image;
 	}
 }
 

@@ -14,16 +14,25 @@ double textScaleOf(BuildContext context) {
 /// are usually in the upper part, so heads are not cut off.
 const newsImageAlignment = Alignment(0, -0.35);
 
+/// Crop anchor: the editor's focal point when set, otherwise slightly above
+/// the middle.
+Alignment imageAlignment(PostImage image) {
+  if (!image.hasFocal) {
+    return newsImageAlignment;
+  }
+  return Alignment(image.focalX! * 2 - 1, image.focalY! * 2 - 1);
+}
+
 Widget _networkImage(
-  String url,
+  PostImage image,
   Color placeholder, {
   BoxFit fit = BoxFit.cover,
 }) {
   return CachedNetworkImage(
     cacheManager: AppImageCache.instance,
-    imageUrl: url,
+    imageUrl: image.url,
     fit: fit,
-    alignment: newsImageAlignment,
+    alignment: imageAlignment(image),
     placeholder: (_, _) => Container(color: placeholder),
     errorWidget: (_, _, _) => Container(color: placeholder),
   );
@@ -78,7 +87,7 @@ class PostImageFrame extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (image.hasUrl)
-              _networkImage(image.url, placeholder, fit: fit)
+              _networkImage(image, placeholder, fit: fit)
             else
               Container(color: placeholder),
             if (dateLabel != null && dateLabel!.isNotEmpty)
@@ -231,7 +240,7 @@ class HeroTodayCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               if (image.hasUrl)
-                _networkImage(image.url, placeholder)
+                _networkImage(image, placeholder)
               else
                 Container(color: placeholder),
               const DecoratedBox(
@@ -349,7 +358,7 @@ class BigNewsCard extends StatelessWidget {
                   child: AspectRatio(
                     aspectRatio: 16 / 10,
                     child: image.hasUrl
-                        ? _networkImage(image.url, placeholder)
+                        ? _networkImage(image, placeholder)
                         : Container(color: placeholder),
                   ),
                 ),
@@ -451,7 +460,7 @@ class _GridCard extends StatelessWidget {
             child: AspectRatio(
               aspectRatio: 4 / 3,
               child: image.hasUrl
-                  ? _networkImage(image.url, placeholder)
+                  ? _networkImage(image, placeholder)
                   : Container(color: placeholder),
             ),
           ),
@@ -543,7 +552,7 @@ class NewsCarousel extends StatelessWidget {
                             height: 150,
                             width: 250,
                             child: image.hasUrl
-                                ? _networkImage(image.url, placeholder)
+                                ? _networkImage(image, placeholder)
                                 : Container(color: placeholder),
                           ),
                         ),
@@ -641,7 +650,7 @@ class NewsListCard extends StatelessWidget {
                             child: SizedBox(
                               width: 120,
                               height: 90,
-                              child: _networkImage(image.url, placeholder),
+                              child: _networkImage(image, placeholder),
                             ),
                           ),
                         ),
