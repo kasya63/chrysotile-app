@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_widget_description">Свежие новости Житикары и региона</string>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_text">#0E1420</color>
+    <color name="widget_soft">#5B6478</color>
+    <color name="widget_brand">#154287</color>
+    <color name="widget_divider">#E3E8F2</color>
+</resources>

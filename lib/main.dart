@@ -76,7 +76,52 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const MainShell(),
+      // Deep links from the home-screen widget: chrysotile://open/post/<id>
+      onGenerateRoute: (settings) => settings.name == '/'
+          ? MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => const MainShell(),
+            )
+          : _articleRoute(settings.name),
+      // Cold start from the widget: home underneath, the article on top.
+      onGenerateInitialRoutes: (initialRoute) => [
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: '/'),
+          builder: (_) => const MainShell(),
+        ),
+        ?_articleRoute(initialRoute),
+      ],
+      // Any other link just opens the app as usual.
+      onUnknownRoute: (settings) => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (context) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final nav = Navigator.of(context);
+            if (nav.canPop()) {
+              nav.pop();
+            }
+          });
+          return const SizedBox.shrink();
+        },
+      ),
     );
   }
+}
+
+/// `/post/<id>` → the article screen; anything else → null.
+Route<void>? _articleRoute(String? name) {
+  // Android cold start passes the whole link (chrysotile://open/post/1),
+  // otherwise only the path (/post/1) arrives.
+  var path = name ?? '';
+  if (path.contains('://')) {
+    path = Uri.tryParse(path)?.path ?? '';
+  }
+  final match = RegExp(r'^/post/(\d+)$').firstMatch(path);
+  if (match == null) {
+    return null;
+  }
+  return MaterialPageRoute<void>(
+    settings: RouteSettings(name: name),
+    builder: (_) => ArticleScreen(postId: int.parse(match.group(1)!)),
+  );
 }

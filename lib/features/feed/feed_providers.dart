@@ -4,6 +4,7 @@ import 'package:chrysotile_app/core/storage/bookmarks_store.dart';
 import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:home_widget/home_widget.dart';
 
 export 'package:chrysotile_app/features/auth/auth_providers.dart'
     show apiProvider;
@@ -20,6 +21,11 @@ final homeFeedProvider = FutureProvider<HomeFeed>((ref) async {
     final json = await api.fetchHomeJson();
     ref.read(offlineModeProvider.notifier).state = false;
     await store.saveFeed('home', json);
+    // Fresh news — let the home-screen widgets reload too.
+    HomeWidget.updateWidget(
+      iOSName: 'NewsWidget',
+      qualifiedAndroidName: 'kz.chrysotile.chrysotile_app.NewsWidgetProvider',
+    ).catchError((_) => false);
     return HomeFeed.fromJson(json);
   } catch (error) {
     final cached = await store.loadFeed('home');
