@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:flutter/material.dart';
 
 /// Opens a full-screen photo viewer: pinch to zoom, drag to pan,
@@ -67,6 +68,7 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
                 maxScale: 6,
                 child: Center(
                   child: CachedNetworkImage(
+    cacheManager: AppImageCache.instance,
                     imageUrl: widget.url,
                     fit: BoxFit.contain,
                     placeholder: (_, _) => const Center(

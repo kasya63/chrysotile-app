@@ -1,5 +1,10 @@
 class AppConfig {
-  static const apiBaseUrl = 'https://chrysotile.kz/wp-json/chrysotile/v1';
+  /// Overridable only for testing (e.g. an unreachable host to check
+  /// offline mode): `--dart-define=API_BASE_URL=...`.
+  static const apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://chrysotile.kz/wp-json/chrysotile/v1',
+  );
   static const siteName = 'Хризотил КМ';
   static const siteUrl = 'https://chrysotile.kz';
   static const privacyPolicyUrl = 'https://chrysotile.kz/privacy-policy/';

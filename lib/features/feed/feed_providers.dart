@@ -1,20 +1,52 @@
 import 'package:chrysotile_app/core/models/auth_models.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/core/storage/bookmarks_store.dart';
+import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 export 'package:chrysotile_app/features/auth/auth_providers.dart'
     show apiProvider;
 
+final offlineStoreProvider = Provider<OfflineStore>((ref) => OfflineStore());
+
+/// True while the app shows saved content because the network failed.
+final offlineModeProvider = StateProvider<bool>((ref) => false);
+
 final homeFeedProvider = FutureProvider<HomeFeed>((ref) async {
   final api = ref.watch(apiProvider);
-  return api.fetchHome();
+  final store = ref.watch(offlineStoreProvider);
+  try {
+    final json = await api.fetchHomeJson();
+    ref.read(offlineModeProvider.notifier).state = false;
+    await store.saveFeed('home', json);
+    return HomeFeed.fromJson(json);
+  } catch (error) {
+    final cached = await store.loadFeed('home');
+    if (cached == null) {
+      rethrow;
+    }
+    ref.read(offlineModeProvider.notifier).state = true;
+    return HomeFeed.fromJson(cached);
+  }
 });
 
+/// Full article: from the network (and then saved), or from the offline
+/// copy when there is no connection.
 final postProvider = FutureProvider.family<PostCard, int>((ref, id) async {
   final api = ref.watch(apiProvider);
-  return api.fetchPost(id);
+  final store = ref.watch(offlineStoreProvider);
+  try {
+    final post = await api.fetchPost(id);
+    await store.saveArticle(post);
+    return post;
+  } catch (error) {
+    final saved = await store.loadArticle(id);
+    if (saved == null) {
+      rethrow;
+    }
+    return saved;
+  }
 });
 
 final categoriesProvider = FutureProvider<List<CategoryInfo>>((ref) async {
@@ -87,7 +119,27 @@ class HomeLatestFeedNotifier extends StateNotifier<HomeLatestFeedState> {
     state = HomeLatestFeedState(loading: true, category: category);
     try {
       final api = _ref.read(apiProvider);
-      final page = await api.fetchFeed(category: category, page: 1);
+      final store = _ref.read(offlineStoreProvider);
+      final cacheKey = 'latest_${category ?? 'all'}';
+      PaginatedPosts page;
+      try {
+        final json = await api.fetchFeedJson(category: category, page: 1);
+        await store.saveFeed(cacheKey, json);
+        page = PaginatedPosts.fromJson(json);
+      } catch (error) {
+        final cached = await store.loadFeed(cacheKey);
+        if (cached == null) {
+          rethrow;
+        }
+        page = PaginatedPosts.fromJson(cached);
+        // Offline: show what we have, without «load more».
+        page = PaginatedPosts(
+          items: page.items,
+          total: page.items.length,
+          page: 1,
+          perPage: page.perPage,
+        );
+      }
       if (!mounted) return;
       state = HomeLatestFeedState(
         items: page.items,
@@ -250,3 +302,71 @@ final isBookmarkedProvider = Provider.family<bool, int>((ref, id) {
   final bookmarks = ref.watch(bookmarksProvider);
   return bookmarks.value?.items.any((item) => item.post.id == id) ?? false;
 });
+
+/// Keeps every bookmarked article (text + pictures) on the device, and
+/// drops saved copies that are neither bookmarked nor recently opened.
+class OfflineSync {
+  OfflineSync(this._ref) {
+    _ref.listen<AsyncValue<BookmarksData>>(
+      bookmarksProvider,
+      (_, next) {
+        final data = next.valueOrNull;
+        if (data != null) {
+          sync(data);
+        }
+      },
+      fireImmediately: true,
+    );
+  }
+
+  final Ref _ref;
+  bool _running = false;
+  bool _again = false;
+
+  Future<void> sync(BookmarksData data, {bool images = true}) async {
+    if (_running) {
+      _again = true;
+      return;
+    }
+    _running = true;
+    try {
+      final store = _ref.read(offlineStoreProvider);
+      final api = _ref.read(apiProvider);
+      final ids = data.items.map((i) => i.post.id).toSet();
+      for (final id in ids) {
+        try {
+          var post = await store.loadArticle(id);
+          if (post == null) {
+            post = await api.fetchPost(id);
+            await store.saveArticle(post, recent: false);
+          }
+          if (images) {
+            await store.prefetchImages(post);
+          }
+        } catch (_) {
+          // Offline right now — will retry on the next change or start.
+        }
+      }
+      await store.prune(ids);
+    } finally {
+      _running = false;
+      if (_again) {
+        _again = false;
+        final latest = _ref.read(bookmarksProvider).valueOrNull;
+        if (latest != null) {
+          await sync(latest, images: images);
+        }
+      }
+    }
+  }
+
+  /// After «Очистить кэш» the pictures of saved articles are downloaded again.
+  Future<void> resync() async {
+    final data = _ref.read(bookmarksProvider).valueOrNull;
+    if (data != null) {
+      await sync(data);
+    }
+  }
+}
+
+final offlineSyncProvider = Provider<OfflineSync>((ref) => OfflineSync(ref));

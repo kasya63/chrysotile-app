@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/config/app_config.dart';
 import 'package:chrysotile_app/core/storage/text_scale_store.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
@@ -310,6 +311,7 @@ class _ZoomableHtmlImage extends StatelessWidget {
               child: SizedBox(
                 width: width,
                 child: CachedNetworkImage(
+    cacheManager: AppImageCache.instance,
                   imageUrl: url,
                   fit: BoxFit.fitWidth,
                   placeholder: (_, _) => const SizedBox(
@@ -406,19 +408,29 @@ class _ActionBar extends StatelessWidget {
         ),
         Expanded(
           child: Center(
-            child: TextButton.icon(
-              onPressed: onComments,
-              style: TextButton.styleFrom(
-                foregroundColor: color,
-                minimumSize: const Size(48, 48),
-              ),
-              icon: const Icon(Icons.chat_bubble_outline, size: 23),
-              label: Text(
-                commentCount == null ? 'Обсудить' : '$commentCount',
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-            ),
+            // Without a count (offline, still loading) — just the icon.
+            child: commentCount == null
+                ? action(
+                    tooltip: 'Комментарии',
+                    onTap: onComments,
+                    icon: const Icon(Icons.chat_bubble_outline, size: 23),
+                  )
+                : TextButton.icon(
+                    onPressed: onComments,
+                    style: TextButton.styleFrom(
+                      foregroundColor: color,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: const Icon(Icons.chat_bubble_outline, size: 23),
+                    label: Text(
+                      '$commentCount',
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
           ),
         ),
       ],

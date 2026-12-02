@@ -5,6 +5,7 @@ import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
 import 'package:chrysotile_app/core/theme/appearance_provider.dart';
 import 'package:chrysotile_app/features/feed/article_screen.dart';
+import 'package:chrysotile_app/features/feed/feed_providers.dart';
 import 'package:chrysotile_app/features/shell/main_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +53,8 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
   @override
   Widget build(BuildContext context) {
     final appearance = ref.watch(appearanceProvider);
+    // Starts keeping bookmarked articles available offline.
+    ref.watch(offlineSyncProvider);
     final textScale = ref.watch(textScaleProvider);
 
     return MaterialApp(

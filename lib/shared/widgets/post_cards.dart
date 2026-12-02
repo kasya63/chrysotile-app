@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ Widget _networkImage(
   BoxFit fit = BoxFit.cover,
 }) {
   return CachedNetworkImage(
+    cacheManager: AppImageCache.instance,
     imageUrl: url,
     fit: fit,
     alignment: newsImageAlignment,

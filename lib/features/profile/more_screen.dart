@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/api/exchange_rates.dart';
 import 'package:chrysotile_app/core/config/app_config.dart';
 import 'package:chrysotile_app/core/notifications/push_service.dart';
@@ -245,7 +246,7 @@ class _UserCard extends ConsumerWidget {
               radius: 24,
               backgroundColor: p.chip,
               backgroundImage:
-                  hasAvatar ? CachedNetworkImageProvider(user!.avatarUrl) : null,
+                  hasAvatar ? CachedNetworkImageProvider(user!.avatarUrl, cacheManager: AppImageCache.instance) : null,
               child: hasAvatar
                   ? null
                   : Icon(Icons.person_outline, color: p.chipText),

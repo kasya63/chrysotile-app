@@ -3,6 +3,7 @@ import 'package:chrysotile_app/core/api/api_error.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +100,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final ImageProvider<Object>? avatarImage = _avatarPath != null
         ? FileImage(File(_avatarPath!))
         : (user?.avatarUrl.isNotEmpty == true
-              ? CachedNetworkImageProvider(user!.avatarUrl)
+              ? CachedNetworkImageProvider(user!.avatarUrl, cacheManager: AppImageCache.instance)
               : null);
 
     return Scaffold(

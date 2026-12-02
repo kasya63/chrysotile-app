@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:chrysotile_app/core/notifications/push_service.dart';
+import 'package:chrysotile_app/core/storage/offline_store.dart';
+import 'package:chrysotile_app/features/feed/feed_providers.dart';
 import 'package:chrysotile_app/core/storage/text_scale_store.dart';
 import 'package:chrysotile_app/core/theme/appearance_provider.dart';
 import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
@@ -343,7 +345,10 @@ class _ClearCacheButton extends ConsumerWidget {
             }
           }
           PaintingBinding.instance.imageCache.clear();
+          await AppImageCache.instance.emptyCache();
           ref.invalidate(_cacheSizeProvider);
+          // Pictures of saved articles are downloaded again in background.
+          ref.read(offlineSyncProvider).resync();
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Кэш очищен')),

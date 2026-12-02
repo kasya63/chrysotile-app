@@ -38,9 +38,13 @@ class ChrysotileApi {
     },
   );
 
-  Future<HomeFeed> fetchHome() async {
+  Future<HomeFeed> fetchHome() async =>
+      HomeFeed.fromJson(await fetchHomeJson());
+
+  /// Raw JSON of `/home`, so it can be saved for offline reading.
+  Future<Map<String, dynamic>> fetchHomeJson() async {
     final response = await _dio.get<Map<String, dynamic>>('/home');
-    return HomeFeed.fromJson(response.data ?? {});
+    return response.data ?? {};
   }
 
   Future<PostCard> fetchPost(int id) async {
@@ -64,6 +68,15 @@ class ChrysotileApi {
     String? category,
     int page = 1,
     int perPage = 20,
+  }) async =>
+      PaginatedPosts.fromJson(
+        await fetchFeedJson(category: category, page: page, perPage: perPage),
+      );
+
+  Future<Map<String, dynamic>> fetchFeedJson({
+    String? category,
+    int page = 1,
+    int perPage = 20,
   }) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/feed',
@@ -73,7 +86,7 @@ class ChrysotileApi {
         'per_page': perPage,
       },
     );
-    return PaginatedPosts.fromJson(response.data ?? {});
+    return response.data ?? {};
   }
 
   Future<PaginatedPosts> search({
