@@ -12,6 +12,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
+/// Widest the app content gets on big screens (points).
+const _maxContentWidth = 720.0;
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const ProviderScope(child: ChrysotileApp()));
@@ -69,11 +72,27 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
         // Respect iOS "Larger Text" together with the in-app A/A/A choice.
         final system = media.textScaler.scale(1.0);
         final combined = (system * textScale).clamp(1.0, 1.9).toDouble();
-        return MediaQuery(
+        // Foldables opened, landscape, iPhone Duo inner screen: keep a
+        // readable column in the middle instead of stretched lines and cards.
+        final width = media.size.width;
+        final column = width > _maxContentWidth ? _maxContentWidth : width;
+        final content = MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(combined),
+            size: Size(column, media.size.height),
           ),
           child: child ?? const SizedBox.shrink(),
+        );
+        if (width <= _maxContentWidth) {
+          return content;
+        }
+        return ColoredBox(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColors.darkPageBackground
+              : const Color(0xFFEEF2F8),
+          child: Center(
+            child: SizedBox(width: column, child: content),
+          ),
         );
       },
       // Deep links from the home-screen widget: chrysotile://open/post/<id>
