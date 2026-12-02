@@ -26,6 +26,30 @@ final class Chrysotile_Focal_Point {
 		add_action( 'admin_notices', array( self::class, 'onboarding_notice' ) );
 		add_action( 'admin_init', array( self::class, 'maybe_dismiss_notice' ) );
 		add_filter( 'wp_get_attachment_image_attributes', array( self::class, 'image_attributes' ), 20, 2 );
+		add_action( 'wp_ajax_chr_focal_image', array( self::class, 'ajax_image' ) );
+	}
+
+	/**
+	 * Featured image chosen in the editor (no save yet): its large URL and
+	 * the focal point already stored on it.
+	 */
+	public static function ajax_image(): void {
+		check_ajax_referer( 'chr_focal_ajax', 'nonce' );
+		$id = isset( $_GET['id'] ) ? (int) $_GET['id'] : 0;
+		if ( $id <= 0 || ! current_user_can( 'edit_post', $id ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$src = wp_get_attachment_image_src( $id, 'large' );
+		if ( ! $src ) {
+			wp_send_json_error( null, 404 );
+		}
+		$focal = self::get( $id );
+		wp_send_json_success(
+			array(
+				'url'   => $src[0],
+				'focal' => $focal,
+			)
+		);
 	}
 
 	/**
@@ -90,25 +114,21 @@ final class Chrysotile_Focal_Point {
 		echo 'Без подсказки обрезка идёт по центру, и у людей на снимке могут срезаться головы.</p>';
 		echo '<ol><li>Нажмите на фото в то место, которое важнее всего: <b>лица людей</b> или главный объект.</li>';
 		echo '<li>Справа сразу видно, как фото будет выглядеть в ленте сайта и в приложении.</li>';
-		echo '<li>Сохраните или обновите запись. Если не отмечать ничего — обрезка будет по центру, чуть выше середины.</li></ol>';
+		echo '<li>Нажмите «Обновить» или «Опубликовать». Если ничего не отмечать — обрезка будет по центру, чуть выше середины.</li></ol>';
 		echo '<p>Само фото не меняется и не обрезается на сервере — меняется только то, какая часть видна в карточках.</p>';
 		echo '</details></div>';
 
-		if ( ! $src ) {
-			echo '<p class="chr-focal-empty">Сначала задайте <b>Изображение записи</b> (блок справа) и нажмите «Сохранить черновик» или «Обновить» — после этого здесь появится фото.</p>';
-			return;
-		}
-
-		$focal   = self::get( $thumb_id );
+		$focal   = $thumb_id ? self::get( $thumb_id ) : null;
 		$is_set  = null !== $focal;
 		$x       = $is_set ? $focal[0] : self::DEFAULT_X;
 		$y       = $is_set ? $focal[1] : self::DEFAULT_Y;
-		$url     = esc_url( $src[0] );
+		$url     = $src ? $src[0] : '';
+		echo '<p class="chr-focal-empty"' . ( $src ? ' hidden' : '' ) . '>Задайте <b>Изображение записи</b> (блок справа) — фото сразу появится здесь.</p>';
 		?>
-		<div class="chr-focal" data-default-x="<?php echo esc_attr( self::DEFAULT_X ); ?>" data-default-y="<?php echo esc_attr( self::DEFAULT_Y ); ?>">
+		<div class="chr-focal"<?php echo $src ? '' : ' hidden'; ?> data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'chr_focal_ajax' ) ); ?>" data-default-x="<?php echo esc_attr( self::DEFAULT_X ); ?>" data-default-y="<?php echo esc_attr( self::DEFAULT_Y ); ?>">
 			<div class="chr-focal-pick">
 				<div class="chr-focal-stage" role="button" tabindex="0" aria-label="Нажмите на главное место фото">
-					<img src="<?php echo $url; ?>" alt="">
+					<img src="<?php echo esc_url( $url ); ?>" alt="">
 					<span class="chr-focal-dot"></span>
 				</div>
 				<p class="chr-focal-status">
@@ -126,6 +146,7 @@ final class Chrysotile_Focal_Point {
 			<input type="hidden" name="chr_focal_thumb" value="<?php echo esc_attr( $thumb_id ); ?>">
 		</div>
 		<style>
+			.chr-focal[hidden],.chr-focal-empty[hidden]{display:none}
 			.chr-focal{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
 			.chr-focal-stage{position:relative;display:inline-block;max-width:360px;cursor:crosshair;line-height:0}
 			.chr-focal-stage img{max-width:360px;height:auto;display:block;border-radius:4px}
@@ -145,9 +166,15 @@ final class Chrysotile_Focal_Point {
 			var stage=box.querySelector('.chr-focal-stage'), dot=box.querySelector('.chr-focal-dot');
 			var ix=box.querySelector('[name=chr_focal_x]'), iy=box.querySelector('[name=chr_focal_y]');
 			var label=box.querySelector('.chr-focal-label'), prevs=box.querySelectorAll('.chr-prev');
-			var url=<?php echo wp_json_encode( $src[0] ); ?>;
+			var url=<?php echo wp_json_encode( $url ); ?>;
+			var img=stage.querySelector('img'), thumbInput=box.querySelector('[name=chr_focal_thumb]');
+			var empty=document.querySelector('.chr-focal-empty');
 			var dx=parseFloat(box.dataset.defaultX), dy=parseFloat(box.dataset.defaultY);
-			prevs.forEach(function(p){p.style.backgroundImage='url("'+url+'")';});
+			function setImage(u){
+				url=u; img.src=u;
+				prevs.forEach(function(p){p.style.backgroundImage='url("'+u+'")';});
+			}
+			setImage(url);
 			function draw(x,y){
 				dot.style.left=(x*100)+'%'; dot.style.top=(y*100)+'%';
 				prevs.forEach(function(p){p.style.backgroundPosition=(x*100)+'% '+(y*100)+'%';});
@@ -174,6 +201,40 @@ final class Chrysotile_Focal_Point {
 				draw(dx,dy);
 			});
 			draw(ix.value?parseFloat(ix.value):dx, iy.value?parseFloat(iy.value):dy);
+
+			// «Изображение записи» changed via the media window: show the new
+			// photo here right away, with the point already stored on it.
+			var current=thumbInput.value;
+			function onThumbChange(){
+				var field=document.getElementById('_thumbnail_id');
+				var id=field?field.value:'-1';
+				if(!id||id==='-1'||id==='0'){
+					if(current!==''){ current=''; thumbInput.value=''; box.hidden=true; if(empty){empty.hidden=false;} }
+					return;
+				}
+				if(id===current){return;}
+				current=id;
+				fetch(box.dataset.ajax+'?action=chr_focal_image&id='+encodeURIComponent(id)+'&nonce='+encodeURIComponent(box.dataset.nonce),{credentials:'same-origin'})
+					.then(function(r){return r.json();})
+					.then(function(res){
+						if(!res||!res.success||id!==current){return;}
+						thumbInput.value=id; setImage(res.data.url);
+						if(res.data.focal){
+							ix.value=res.data.focal[0]; iy.value=res.data.focal[1];
+							label.textContent='Для этого фото точка уже отмечена';
+							draw(res.data.focal[0],res.data.focal[1]);
+						}else{
+							ix.value=''; iy.value='';
+							label.textContent='Новое фото — нажмите на главное место (или оставьте по центру)';
+							draw(dx,dy);
+						}
+						box.hidden=false; if(empty){empty.hidden=true;}
+					});
+			}
+			var holder=document.getElementById('postimagediv');
+			if(holder&&window.MutationObserver){
+				new MutationObserver(onThumbChange).observe(holder,{childList:true,subtree:true,attributes:true,attributeFilter:['value']});
+			}
 		})();
 		</script>
 		<?php
