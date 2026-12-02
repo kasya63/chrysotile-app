@@ -9,6 +9,12 @@ class TextScaleStore {
 
   static const levels = [normal, larger, largest];
 
+  static final labels = {
+    normal: 'Маленький',
+    larger: 'Средний',
+    largest: 'Большой',
+  };
+
   Future<double> load() async {
     final prefs = await SharedPreferences.getInstance();
     final value = prefs.getDouble(_key);

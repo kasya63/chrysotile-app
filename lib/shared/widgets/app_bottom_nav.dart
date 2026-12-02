@@ -17,7 +17,7 @@ class AppBottomNav extends StatelessWidget {
     final bg = isDark ? AppColors.darkSurface : Colors.white;
     final inactive =
         isDark ? AppColors.darkTextSoft : Colors.black.withValues(alpha: 0.45);
-    final active = isDark ? AppColors.darkText : Colors.black;
+    final active = isDark ? AppColors.blueSoft : AppColors.blue;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Material(
@@ -38,13 +38,14 @@ class AppBottomNav extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 52,
+            height: 60,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _NavItem(
                   icon: Icons.home_outlined,
                   selectedIcon: Icons.home_rounded,
+                  label: 'Главная',
                   selected: selectedIndex == 0,
                   activeColor: active,
                   inactiveColor: inactive,
@@ -54,6 +55,7 @@ class AppBottomNav extends StatelessWidget {
                 _NavItem(
                   icon: Icons.bookmark_border_rounded,
                   selectedIcon: Icons.bookmark_rounded,
+                  label: 'Закладки',
                   selected: selectedIndex == 1,
                   activeColor: active,
                   inactiveColor: inactive,
@@ -61,8 +63,9 @@ class AppBottomNav extends StatelessWidget {
                   onTap: () => onSelected(1),
                 ),
                 _NavItem(
-                  icon: Icons.person_outline_rounded,
-                  selectedIcon: Icons.person_rounded,
+                  icon: Icons.grid_view_outlined,
+                  selectedIcon: Icons.grid_view_rounded,
+                  label: 'Ещё',
                   selected: selectedIndex == 2,
                   activeColor: active,
                   inactiveColor: inactive,
@@ -82,6 +85,7 @@ class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.icon,
     required this.selectedIcon,
+    required this.label,
     required this.selected,
     required this.activeColor,
     required this.inactiveColor,
@@ -91,6 +95,7 @@ class _NavItem extends StatelessWidget {
 
   final IconData icon;
   final IconData selectedIcon;
+  final String label;
   final bool selected;
   final Color activeColor;
   final Color inactiveColor;
@@ -99,24 +104,41 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onTap,
-      iconSize: 30,
-      icon: AnimatedScale(
-        scale: selected ? 1.08 : 1.0,
-        duration: animate
-            ? const Duration(milliseconds: 180)
-            : Duration.zero,
-        curve: Curves.easeOutCubic,
-        child: AnimatedSwitcher(
-          duration: animate
-              ? const Duration(milliseconds: 180)
-              : Duration.zero,
-          child: Icon(
-            selected ? selectedIcon : icon,
-            key: ValueKey<bool>(selected),
-            color: selected ? activeColor : inactiveColor,
-            size: 30,
+    final color = selected ? activeColor : inactiveColor;
+    final duration =
+        animate ? const Duration(milliseconds: 180) : Duration.zero;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 36,
+        child: SizedBox(
+          width: 76,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedSwitcher(
+                duration: duration,
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  key: ValueKey<bool>(selected),
+                  color: color,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -383,6 +383,15 @@ final class Chrysotile_Mobile_API {
 	}
 
 	public static function register_user( WP_REST_Request $request ) {
+		// Антиспам: не больше 5 регистраций с одного IP в час.
+		$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : 'unknown';
+		$rl_key   = 'chr_reg_rl_' . md5( $ip );
+		$rl_count = (int) get_transient( $rl_key );
+		if ( $rl_count >= 5 ) {
+			return new WP_REST_Response( array( 'message' => 'Слишком много регистраций. Попробуйте позже.' ), 429 );
+		}
+		set_transient( $rl_key, $rl_count + 1, HOUR_IN_SECONDS );
+
 		$email    = sanitize_email( (string) $request->get_param( 'email' ) );
 		$password = (string) $request->get_param( 'password' );
 		$name     = sanitize_text_field( (string) $request->get_param( 'name' ) );

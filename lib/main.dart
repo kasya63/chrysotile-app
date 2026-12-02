@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:chrysotile_app/core/notifications/push_service.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
-import 'package:chrysotile_app/core/theme/theme_mode_provider.dart';
+import 'package:chrysotile_app/core/theme/appearance_provider.dart';
 import 'package:chrysotile_app/features/feed/article_screen.dart';
 import 'package:chrysotile_app/features/shell/main_shell.dart';
 import 'package:flutter/material.dart';
@@ -51,16 +51,16 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeModeProvider);
+    final appearance = ref.watch(appearanceProvider);
     final textScale = ref.watch(textScaleProvider);
 
     return MaterialApp(
       navigatorKey: navigatorKey,
       title: 'Chrysotile News',
       debugShowCheckedModeBanner: false,
-      themeMode: themeMode,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      themeMode: appearance.themeMode,
+      theme: AppTheme.light(font: appearance.font),
+      darkTheme: AppTheme.dark(font: appearance.font),
       builder: (context, child) {
         final media = MediaQuery.of(context);
         // Respect iOS "Larger Text" together with the in-app A/A/A choice.

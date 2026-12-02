@@ -1,5 +1,5 @@
+import 'package:chrysotile_app/core/api/api_error.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +30,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     setState(() => _error = null);
     try {
-      await ref.read(authControllerProvider.notifier).login(
+      await ref
+          .read(authControllerProvider.notifier)
+          .login(
             email: _emailController.text.trim(),
             password: _passwordController.text,
           );
@@ -38,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Navigator.of(context).pop();
       }
     } catch (error) {
-      setState(() => _error = _mapError(error));
+      setState(() => _error = describeApiError(error));
     }
   }
 
@@ -60,17 +62,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Text(
                   'Войдите, чтобы комментировать и пользоваться профилем.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Email'),
                   validator: (value) {
                     if (value == null || !value.contains('@')) {
                       return 'Введите корректный email';
@@ -83,9 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   controller: _passwordController,
                   obscureText: true,
                   autofillHints: const [AutofillHints.password],
-                  decoration: const InputDecoration(
-                    labelText: 'Пароль',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Пароль'),
                   validator: (value) {
                     if (value == null || value.length < 8) {
                       return 'Минимум 8 символов';
@@ -97,7 +95,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -161,7 +161,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     setState(() => _error = null);
     try {
-      await ref.read(authControllerProvider.notifier).register(
+      await ref
+          .read(authControllerProvider.notifier)
+          .register(
             email: _emailController.text.trim(),
             password: _passwordController.text,
             name: _nameController.text.trim(),
@@ -170,7 +172,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         Navigator.of(context).pop();
       }
     } catch (error) {
-      setState(() => _error = _mapError(error));
+      setState(() => _error = describeApiError(error));
     }
   }
 
@@ -191,9 +193,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 TextFormField(
                   controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Имя',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Имя'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Укажите имя';
@@ -205,9 +205,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Email'),
                   validator: (value) {
                     if (value == null || !value.contains('@')) {
                       return 'Введите корректный email';
@@ -219,9 +217,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Пароль',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Пароль'),
                   validator: (value) {
                     if (value == null || value.length < 8) {
                       return 'Минимум 8 символов';
@@ -233,7 +229,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -254,19 +252,4 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
     );
   }
-}
-
-String _mapError(Object error) {
-  if (error is DioException) {
-    final data = error.response?.data;
-    if (data is Map && data['message'] is String) {
-      return _stripHtml(data['message'] as String);
-    }
-    return error.message ?? 'Ошибка сети';
-  }
-  return error.toString();
-}
-
-String _stripHtml(String value) {
-  return value.replaceAll(RegExp('<[^>]*>'), '').trim();
 }

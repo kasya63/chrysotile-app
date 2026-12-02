@@ -1,6 +1,6 @@
+import 'package:chrysotile_app/core/api/api_error.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -47,7 +47,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     });
 
     try {
-      await ref.read(apiProvider).submitContact(
+      await ref
+          .read(apiProvider)
+          .submitContact(
             name: user == null ? _nameController.text.trim() : null,
             phone: _phoneController.text.trim(),
             email: user == null ? _emailController.text.trim() : null,
@@ -55,13 +57,12 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             consent: _consent,
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Сообщение отправлено')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Сообщение отправлено')));
       Navigator.of(context).pop();
     } catch (error) {
       setState(() {
-        _error = _mapError(error);
+        _error = describeApiError(error);
         _loading = false;
       });
       return;
@@ -83,9 +84,8 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         children: [
           Text(
             'Напишите нам',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
           Form(
@@ -169,7 +169,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   title: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text('Я подтверждаю согласие на обработку данных и принимаю '),
+                      const Text(
+                        'Я подтверждаю согласие на обработку данных и принимаю ',
+                      ),
                       GestureDetector(
                         onTap: () => launchUrl(
                           Uri.parse(
@@ -193,7 +195,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -216,16 +220,5 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         ],
       ),
     );
-  }
-
-  String _mapError(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-      if (data is Map && data['message'] is String) {
-        return data['message'] as String;
-      }
-      return error.message ?? 'Ошибка сети';
-    }
-    return error.toString();
   }
 }

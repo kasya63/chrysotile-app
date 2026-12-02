@@ -9,10 +9,19 @@ double textScaleOf(BuildContext context) {
   return MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.9).toDouble();
 }
 
-Widget _networkImage(String url, Color placeholder) {
+/// Crop anchor for news photos: centre, slightly above the middle — faces
+/// are usually in the upper part, so heads are not cut off.
+const newsImageAlignment = Alignment(0, -0.35);
+
+Widget _networkImage(
+  String url,
+  Color placeholder, {
+  BoxFit fit = BoxFit.cover,
+}) {
   return CachedNetworkImage(
     imageUrl: url,
-    fit: BoxFit.cover,
+    fit: fit,
+    alignment: newsImageAlignment,
     placeholder: (_, _) => Container(color: placeholder),
     errorWidget: (_, _, _) => Container(color: placeholder),
   );
@@ -25,12 +34,33 @@ class PostImageFrame extends StatelessWidget {
     this.aspectRatio = 16 / 9,
     this.dateLabel,
     this.borderRadius = 12,
+    this.fit = BoxFit.cover,
   });
+
+  /// Article hero: the photo in its own proportions, never cropped. Very
+  /// tall photos are shown whole inside a 4:5 box instead of a huge frame.
+  factory PostImageFrame.natural({
+    Key? key,
+    required PostImage image,
+    double borderRadius = 14,
+  }) {
+    final ratio = image.width > 0 && image.height > 0
+        ? image.width / image.height
+        : 16 / 9;
+    return PostImageFrame(
+      key: key,
+      image: image,
+      aspectRatio: ratio.clamp(0.8, 2.4).toDouble(),
+      borderRadius: borderRadius,
+      fit: ratio < 0.8 ? BoxFit.contain : BoxFit.cover,
+    );
+  }
 
   final PostImage image;
   final double aspectRatio;
   final String? dateLabel;
   final double borderRadius;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +76,7 @@ class PostImageFrame extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (image.hasUrl)
-              _networkImage(image.url, placeholder)
+              _networkImage(image.url, placeholder, fit: fit)
             else
               Container(color: placeholder),
             if (dateLabel != null && dateLabel!.isNotEmpty)
@@ -569,8 +599,9 @@ class NewsListCard extends StatelessWidget {
         isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
     final scale = textScaleOf(context);
-    // Height grows with the text size so nothing is clipped or overlaps.
-    final cardHeight = 128.0 * scale;
+    // Height grows with the text size so nothing is clipped or overlaps;
+    // the thumbnail itself stays a fixed 4:3 so all cards line up.
+    final cardHeight = (112.0 * scale).clamp(112.0, 190.0).toDouble();
 
     final titleStyle = TextStyle(
       fontSize: 16,
@@ -601,14 +632,15 @@ class NewsListCard extends StatelessWidget {
                     height: cardHeight,
                     child: Row(
                       children: [
-                        ClipRRect(
-                          borderRadius: const BorderRadius.horizontal(
-                            left: Radius.circular(12),
-                          ),
-                          child: SizedBox(
-                            width: 120,
-                            height: cardHeight,
-                            child: _networkImage(image.url, placeholder),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 10),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: SizedBox(
+                              width: 120,
+                              height: 90,
+                              child: _networkImage(image.url, placeholder),
+                            ),
                           ),
                         ),
                         Expanded(

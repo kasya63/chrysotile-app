@@ -1,9 +1,10 @@
+import 'package:chrysotile_app/core/api/api_error.dart';
+
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -61,19 +62,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       _error = null;
     });
     try {
-      await ref.read(authControllerProvider.notifier).updateProfile(
+      await ref
+          .read(authControllerProvider.notifier)
+          .updateProfile(
             firstName: _firstNameController.text.trim(),
             lastName: _lastNameController.text.trim(),
             avatarPath: _avatarPath,
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Профиль сохранён')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Профиль сохранён')));
       Navigator.of(context).pop();
     } catch (error) {
       setState(() {
-        _error = _mapError(error);
+        _error = describeApiError(error);
         _loading = false;
       });
       return;
@@ -89,8 +91,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final ImageProvider<Object>? avatarImage = _avatarPath != null
         ? FileImage(File(_avatarPath!))
         : (user?.avatarUrl.isNotEmpty == true
-            ? CachedNetworkImageProvider(user!.avatarUrl)
-            : null);
+              ? CachedNetworkImageProvider(user!.avatarUrl)
+              : null);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Редактировать профиль')),
@@ -107,7 +109,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     backgroundColor: AppColors.blueSoft,
                     backgroundImage: avatarImage,
                     child: avatarImage == null
-                        ? const Icon(Icons.person, size: 48, color: Colors.white)
+                        ? const Icon(
+                            Icons.person,
+                            size: 48,
+                            color: Colors.white,
+                          )
                         : null,
                   ),
                   const Positioned(
@@ -116,8 +122,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     child: CircleAvatar(
                       radius: 16,
                       backgroundColor: AppColors.blue,
-                      child: Icon(Icons.camera_alt,
-                          size: 16, color: Colors.white),
+                      child: Icon(
+                        Icons.camera_alt,
+                        size: 16,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -149,7 +158,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 20),
@@ -172,16 +183,5 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ],
       ),
     );
-  }
-
-  String _mapError(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-      if (data is Map && data['message'] is String) {
-        return data['message'] as String;
-      }
-      return error.message ?? 'Ошибка сети';
-    }
-    return error.toString();
   }
 }

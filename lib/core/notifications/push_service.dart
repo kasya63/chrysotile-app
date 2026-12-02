@@ -143,6 +143,9 @@ class PushService {
     if (!_ready) {
       return;
     }
+    if (await isOptedOut()) {
+      return;
+    }
     try {
       final settings =
           await FirebaseMessaging.instance.getNotificationSettings();
@@ -270,6 +273,47 @@ class PushService {
     );
   }
 
+  static const _optOutKey = 'chrysotile_push_opt_out_v1';
+
+  /// The user switched push off inside the app (system permission may still
+  /// be granted).
+  Future<bool> isOptedOut() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_optOutKey) ?? false;
+  }
+
+  /// Push is on when the user did not switch it off in the app and the
+  /// system allows notifications.
+  Future<bool> isEnabled() async {
+    if (!_ready || await isOptedOut()) {
+      return false;
+    }
+    final settings = await FirebaseMessaging.instance.getNotificationSettings();
+    return _isAuthorized(settings.authorizationStatus);
+  }
+
+  Future<PushRegistrationResult> enable() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_optOutKey, false);
+    return requestPermissionAndRegister();
+  }
+
+  /// Stops all pushes to this device: removes it from our backend and
+  /// deletes the FCM token, which also drops its topic subscriptions.
+  Future<void> disable() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_optOutKey, true);
+    await unregisterCurrentDevice();
+    if (_ready) {
+      try {
+        await FirebaseMessaging.instance.deleteToken();
+      } catch (error, stack) {
+        debugPrint('Delete FCM token failed: $error\n$stack');
+      }
+    }
+    _token = null;
+  }
+
   Future<void> unregisterCurrentDevice() async {
     final token = _token;
     if (token == null || token.isEmpty) {
@@ -357,3 +401,11 @@ class PushTopicsNotifier extends StateNotifier<AsyncValue<List<String>>> {
     await _ref.read(pushServiceProvider).saveTopics(current);
   }
 }
+
+final pushEnabledProvider = FutureProvider<bool>((ref) async {
+  final ready = await ref.watch(pushReadyProvider.future);
+  if (!ready) {
+    return false;
+  }
+  return ref.watch(pushServiceProvider).isEnabled();
+});

@@ -1,6 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chrysotile_app/core/config/app_config.dart';
+import 'package:chrysotile_app/core/storage/text_scale_store.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
+import 'package:chrysotile_app/core/theme/appearance_provider.dart';
+import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
 import 'package:chrysotile_app/features/bookmarks/bookmark_save.dart';
 import 'package:chrysotile_app/features/feed/comments_section.dart';
 import 'package:chrysotile_app/features/feed/feed_providers.dart';
@@ -30,6 +33,82 @@ class ArticleScreen extends ConsumerStatefulWidget {
 }
 
 class _ArticleScreenState extends ConsumerState<ArticleScreen> {
+  final _commentsKey = GlobalKey();
+
+  void _scrollToComments() {
+    final target = _commentsKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 400),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  /// Aa opens a choice of text size; «Отмена» keeps the current one.
+  Future<void> _pickTextSize() async {
+    final current = ref.read(textScaleProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.blueSoft : AppColors.blue;
+    final picked = await showModalBottomSheet<double>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Text(
+                'Размер текста',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+            ),
+            for (final entry in TextScaleStore.labels.entries)
+              ListTile(
+                minTileHeight: 52,
+                title: Text(
+                  entry.value,
+                  style: TextStyle(
+                    fontSize: 17 * entry.key,
+                    fontWeight:
+                        entry.key == current ? FontWeight.w800 : FontWeight.w500,
+                  ),
+                ),
+                trailing: entry.key == current
+                    ? Icon(Icons.check, color: accent)
+                    : null,
+                onTap: () => Navigator.of(sheetContext).pop(entry.key),
+              ),
+            const SizedBox(height: 4),
+            TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              onPressed: () => Navigator.of(sheetContext).pop(),
+              child: const Text(
+                'Отмена',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && picked != current) {
+      await ref.read(textScaleProvider.notifier).setScale(picked);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -50,29 +129,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          post.maybeWhen(
-            data: (article) => IconButton(
-              tooltip: bookmarked ? 'Убрать из закладок' : 'В закладки',
-              onPressed: () {
-                handleBookmarkTap(
-                  context: context,
-                  ref: ref,
-                  post: article,
-                );
-              },
-              icon: Icon(
-                bookmarked ? Icons.bookmark : Icons.bookmark_border,
-                color: bookmarked
-                    ? AppColors.bookmarkFilled
-                    : (isDark ? AppColors.darkText : Colors.black87),
-              ),
-            ),
-            orElse: () => const SizedBox.shrink(),
-          ),
-        ],
-      ),
+      appBar: AppBar(),
       body: post.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorState(
@@ -87,10 +144,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
               if (article.image.hasUrl)
                 GestureDetector(
                   onTap: () => openImageViewer(context, article.image.url),
-                  child: PostImageFrame(
-                    image: article.image,
-                    borderRadius: 15,
-                  ),
+                  child: PostImageFrame.natural(image: article.image),
                 ),
               const SizedBox(height: 16),
               if (article.categories.isNotEmpty) ...[
@@ -148,11 +202,26 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
               ),
+              const SizedBox(height: 14),
+              _ActionBar(
+                bookmarked: bookmarked,
+                commentCount:
+                    ref.watch(commentsProvider(article.id)).valueOrNull?.length,
+                onShare: () => _share(article.title, article.permalink),
+                onBookmark: () => handleBookmarkTap(
+                  context: context,
+                  ref: ref,
+                  post: article,
+                ),
+                onTextSize: _pickTextSize,
+                onComments: _scrollToComments,
+              ),
               const SizedBox(height: 20),
               if ((article.contentHtml ?? '').isNotEmpty)
                 HtmlWidget(
                   article.contentHtml!,
                   textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontFamily: ref.watch(appearanceProvider).bodyFont,
                         fontSize: 19,
                         height: 1.6,
                       ),
@@ -177,22 +246,11 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
                     return _ZoomableHtmlImage(url: url);
                   },
                 ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: () => _share(article.title, article.permalink),
-                icon: const Icon(Icons.ios_share, size: 20),
-                label: const Text(
-                  'Поделиться',
-                  style: TextStyle(fontSize: 17),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.blue,
-                  side: const BorderSide(color: AppColors.blue),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
               const SizedBox(height: 28),
-              CommentsSection(postId: article.id),
+              KeyedSubtree(
+                key: _commentsKey,
+                child: CommentsSection(postId: article.id),
+              ),
               if (related.isNotEmpty) ...[
                 const SizedBox(height: 32),
                 Text(
@@ -265,6 +323,105 @@ class _ZoomableHtmlImage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Round outlined icon buttons under the title (approved mockup).
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({
+    required this.bookmarked,
+    required this.commentCount,
+    required this.onShare,
+    required this.onBookmark,
+    required this.onTextSize,
+    required this.onComments,
+  });
+
+  final bool bookmarked;
+  final int? commentCount;
+  final VoidCallback onShare;
+  final VoidCallback onBookmark;
+  final VoidCallback onTextSize;
+  final VoidCallback onComments;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = isDark ? AppColors.blueSoft : AppColors.blue;
+
+    Widget action({
+      required String tooltip,
+      required Widget icon,
+      required VoidCallback onTap,
+    }) {
+      return IconButton(
+        tooltip: tooltip,
+        onPressed: onTap,
+        color: color,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: icon,
+      );
+    }
+
+    // Four equal quarters across the screen, each icon centred in its own.
+    return Row(
+      children: [
+        Expanded(
+          child: Center(
+            child: action(
+              tooltip: 'Поделиться',
+              onTap: onShare,
+              icon: const Icon(Icons.ios_share, size: 24),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: action(
+              tooltip: bookmarked ? 'Убрать из закладок' : 'В закладки',
+              onTap: onBookmark,
+              icon: Icon(
+                bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                size: 25,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: action(
+              tooltip: 'Размер текста',
+              onTap: onTextSize,
+              icon: Text(
+                'Aa',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: TextButton.icon(
+              onPressed: onComments,
+              style: TextButton.styleFrom(
+                foregroundColor: color,
+                minimumSize: const Size(48, 48),
+              ),
+              icon: const Icon(Icons.chat_bubble_outline, size: 23),
+              label: Text(
+                commentCount == null ? 'Обсудить' : '$commentCount',
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

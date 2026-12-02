@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const blue = Color(0xFF154287);
@@ -25,9 +24,10 @@ class AppColors {
 }
 
 class AppTheme {
-  static ThemeData light() {
+  static ThemeData light({String font = 'Onest'}) {
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: font,
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.blue,
@@ -39,7 +39,8 @@ class AppTheme {
     );
 
     return base.copyWith(
-      textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
+      textTheme: base.textTheme.apply(
+        fontFamily: font,
         bodyColor: AppColors.dark,
         displayColor: AppColors.dark,
       ),
@@ -93,9 +94,10 @@ class AppTheme {
     );
   }
 
-  static ThemeData dark() {
+  static ThemeData dark({String font = 'Onest'}) {
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: font,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.blue,
@@ -107,7 +109,8 @@ class AppTheme {
     );
 
     return base.copyWith(
-      textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
+      textTheme: base.textTheme.apply(
+        fontFamily: font,
         bodyColor: AppColors.darkText,
         displayColor: AppColors.darkText,
       ),
