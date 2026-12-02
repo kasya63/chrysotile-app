@@ -247,12 +247,15 @@ class _ClipPageState extends State<_ClipPage> {
         initialEntries: [OverlayEntry(builder: (_) => Center(child: yt))],
       );
     } else if (_file != null && _file!.value.isInitialized) {
-      player = FittedBox(
-        fit: BoxFit.cover,
-        child: SizedBox(
-          width: _file!.value.size.width,
-          height: _file!.value.size.height,
-          child: VideoPlayer(_file!),
+      player = SizedBox.expand(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+            width: _file!.value.size.width,
+            height: _file!.value.size.height,
+            child: VideoPlayer(_file!),
+          ),
         ),
       );
     } else {
