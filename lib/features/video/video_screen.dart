@@ -39,6 +39,10 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
         fit: StackFit.expand,
         children: [
           Positioned.fill(
+            // Nothing of ours may cover the YouTube player, the header too.
+            top: source == VideoSource.youtube
+                ? MediaQuery.paddingOf(context).top + 56
+                : 0,
             child: clips.when(
               loading: () => const Center(
                 child: CircularProgressIndicator(color: Colors.white),
@@ -64,6 +68,12 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
                     key: ValueKey('${source.name}-$i'),
                     clip: items[i],
                     active: i == _index,
+                    onEnded: i + 1 < items.length
+                        ? () => _pages.nextPage(
+                            duration: const Duration(milliseconds: 350),
+                            curve: Curves.easeOut,
+                          )
+                        : null,
                   ),
                 );
               },
@@ -128,10 +138,16 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
 }
 
 class _ClipPage extends StatefulWidget {
-  const _ClipPage({super.key, required this.clip, required this.active});
+  const _ClipPage({
+    super.key,
+    required this.clip,
+    required this.active,
+    this.onEnded,
+  });
 
   final VideoClip clip;
   final bool active;
+  final VoidCallback? onEnded;
 
   @override
   State<_ClipPage> createState() => _ClipPageState();
@@ -173,20 +189,22 @@ class _ClipPageState extends State<_ClipPage> {
       final c = YoutubePlayerController.fromVideoId(
         videoId: clip.youtubeId!,
         autoPlay: true,
+        // YouTube's own player as is: its controls and branding stay
+        // visible and nothing of ours covers it (YouTube API policies).
         params: const YoutubePlayerParams(
-          showControls: false,
-          loop: true,
-          pointerEvents: PointerEvents.none,
+          showControls: true,
+          showFullscreenButton: true,
           strictRelatedVideos: true,
-          showVideoAnnotations: false,
           enableCaption: false,
-          captionLanguage: 'ru',
           interfaceLanguage: 'ru',
         ),
       );
       c.listen((v) {
         if (_startup == null && v.playerState == PlayerState.playing) {
           setState(() => _startup = _stopwatch.elapsed);
+        }
+        if (v.playerState == PlayerState.ended) {
+          widget.onEnded?.call(); // like Shorts: on to the next clip
         }
       });
       setState(() => _yt = c);
@@ -230,23 +248,147 @@ class _ClipPageState extends State<_ClipPage> {
     _file?.setVolume(_muted ? 0 : 1);
   }
 
-  @override
-  Widget build(BuildContext context) {
+  List<Widget> _actions(BuildContext context, {bool sound = true}) {
     final clip = widget.clip;
+    return [
+      _Action(
+        icon: _liked ? Icons.favorite : Icons.favorite_border,
+        color: _liked ? const Color(0xFFFF6B6B) : Colors.white,
+        label: 'Нравится',
+        onTap: () => setState(() => _liked = !_liked),
+      ),
+      if (clip.shareUrl != null)
+        _Action(
+          icon: Icons.ios_share,
+          label: 'Поделиться',
+          onTap: () => SharePlus.instance.share(
+            ShareParams(text: '${clip.title}\n${clip.shareUrl}'),
+          ),
+        ),
+      if (clip.articleId != null)
+        _Action(
+          icon: Icons.article_outlined,
+          label: 'Статья',
+          onTap: () => openArticle(context, clip.articleId!),
+        ),
+      if (clip.instagramUrl != null)
+        _Action(
+          icon: Icons.camera_alt_outlined,
+          label: 'Instagram',
+          onTap: () => launchUrl(
+            Uri.parse(clip.instagramUrl!),
+            mode: LaunchMode.externalApplication,
+          ),
+        ),
+      if (sound)
+        _Action(
+          icon: _muted ? Icons.volume_off : Icons.volume_up,
+          label: _muted ? 'Включить звук' : 'Выключить звук',
+          onTap: _toggleSound,
+        ),
+    ];
+  }
+
+  Widget _info() {
+    final clip = widget.clip;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Хризотил КМ · ${clip.date}',
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            shadows: [Shadow(blurRadius: 4)],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          clip.title,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            shadows: [Shadow(blurRadius: 6)],
+          ),
+        ),
+        if (_startup != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              // Test build: how long until the clip started playing.
+              'старт: ${(_startup!.inMilliseconds / 1000).toStringAsFixed(1)} с',
+              style: const TextStyle(color: Colors.white54, fontSize: 11),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Variant A: the YouTube player alone in its area, our part below it.
+  Widget _buildYoutube(BuildContext context) {
     Widget player;
     if (_yt != null) {
-      // The plugin draws the web player in the nearest Overlay. Give it
-      // its own Overlay here, so our buttons and captions stay on top.
       final yt = YoutubePlayer(
         controller: _yt!,
         aspectRatio: 9 / 16,
         enableFullScreenOnVerticalDrag: false,
         backgroundColor: Colors.black,
       );
+      // The plugin draws the web player in the nearest Overlay: keep it in
+      // this page's own Overlay so it never spills over the app.
       player = Overlay(
         initialEntries: [OverlayEntry(builder: (_) => Center(child: yt))],
       );
-    } else if (_file != null && _file!.value.isInitialized) {
+    } else {
+      player = _Poster(widget.clip.posterUrl);
+    }
+    return ColoredBox(
+      color: Colors.black,
+      child: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: AspectRatio(aspectRatio: 9 / 16, child: player),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(child: _info()),
+                const SizedBox(width: 8),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final a in _actions(context, sound: false))
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: a,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.clip.youtubeId != null) {
+      return _buildYoutube(context);
+    }
+    final clip = widget.clip;
+    Widget player;
+    if (_file != null && _file!.value.isInitialized) {
       player = SizedBox.expand(
         child: FittedBox(
           fit: BoxFit.cover,
@@ -275,88 +417,9 @@ class _ClipPageState extends State<_ClipPage> {
           Positioned(
             right: 12,
             bottom: 110,
-            child: Column(
-              children: [
-                _Action(
-                  icon: _liked ? Icons.favorite : Icons.favorite_border,
-                  color: _liked ? const Color(0xFFFF6B6B) : Colors.white,
-                  label: 'Нравится',
-                  onTap: () => setState(() => _liked = !_liked),
-                ),
-                if (clip.shareUrl != null)
-                  _Action(
-                    icon: Icons.ios_share,
-                    label: 'Поделиться',
-                    onTap: () => SharePlus.instance.share(
-                      ShareParams(text: '${clip.title}\n${clip.shareUrl}'),
-                    ),
-                  ),
-                if (clip.articleId != null)
-                  _Action(
-                    icon: Icons.article_outlined,
-                    label: 'Статья',
-                    onTap: () => openArticle(context, clip.articleId!),
-                  ),
-                if (clip.instagramUrl != null)
-                  _Action(
-                    icon: Icons.camera_alt_outlined,
-                    label: 'Instagram',
-                    onTap: () => launchUrl(
-                      Uri.parse(clip.instagramUrl!),
-                      mode: LaunchMode.externalApplication,
-                    ),
-                  ),
-                _Action(
-                  icon: _muted ? Icons.volume_off : Icons.volume_up,
-                  label: _muted ? 'Включить звук' : 'Выключить звук',
-                  onTap: _toggleSound,
-                ),
-              ],
-            ),
+            child: Column(children: _actions(context)),
           ),
-          Positioned(
-            left: 16,
-            right: 84,
-            bottom: 24,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Хризотил КМ · ${clip.date}',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    shadows: [Shadow(blurRadius: 4)],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  clip.title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    shadows: [Shadow(blurRadius: 6)],
-                  ),
-                ),
-                if (_startup != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      // Test build: how long until the clip started playing.
-                      'старт: ${(_startup!.inMilliseconds / 1000).toStringAsFixed(1)} с',
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          Positioned(left: 16, right: 84, bottom: 24, child: _info()),
         ],
       ),
     );
