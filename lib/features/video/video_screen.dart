@@ -248,10 +248,15 @@ class _ClipPageState extends State<_ClipPage> {
     _file?.setVolume(_muted ? 0 : 1);
   }
 
-  List<Widget> _actions(BuildContext context, {bool sound = true}) {
+  List<Widget> _actions(
+    BuildContext context, {
+    bool sound = true,
+    bool compact = false,
+  }) {
     final clip = widget.clip;
     return [
       _Action(
+        compact: compact,
         icon: _liked ? Icons.favorite : Icons.favorite_border,
         color: _liked ? const Color(0xFFFF6B6B) : Colors.white,
         label: 'Нравится',
@@ -259,6 +264,7 @@ class _ClipPageState extends State<_ClipPage> {
       ),
       if (clip.shareUrl != null)
         _Action(
+          compact: compact,
           icon: Icons.ios_share,
           label: 'Поделиться',
           onTap: () => SharePlus.instance.share(
@@ -267,12 +273,14 @@ class _ClipPageState extends State<_ClipPage> {
         ),
       if (clip.articleId != null)
         _Action(
+          compact: compact,
           icon: Icons.article_outlined,
           label: 'Статья',
           onTap: () => openArticle(context, clip.articleId!),
         ),
       if (clip.instagramUrl != null)
         _Action(
+          compact: compact,
           icon: Icons.camera_alt_outlined,
           label: 'Instagram',
           onTap: () => launchUrl(
@@ -282,6 +290,7 @@ class _ClipPageState extends State<_ClipPage> {
         ),
       if (sound)
         _Action(
+          compact: compact,
           icon: _muted ? Icons.volume_off : Icons.volume_up,
           label: _muted ? 'Включить звук' : 'Выключить звук',
           onTap: _toggleSound,
@@ -341,38 +350,100 @@ class _ClipPageState extends State<_ClipPage> {
       );
       // The plugin draws the web player in the nearest Overlay: keep it in
       // this page's own Overlay so it never spills over the app.
-      player = Overlay(
-        initialEntries: [OverlayEntry(builder: (_) => Center(child: yt))],
+      // Our poster stays until YouTube actually plays: no black screen
+      // while the player loads.
+      // The player loads underneath; our poster covers only the loading
+      // black screen and disappears once YouTube starts playing (a hidden
+      // player would not start on iOS).
+      player = Stack(
+        fit: StackFit.expand,
+        children: [
+          Overlay(
+            initialEntries: [OverlayEntry(builder: (_) => Center(child: yt))],
+          ),
+          if (_startup == null)
+            IgnorePointer(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _Poster(widget.clip.posterUrl),
+                  const Center(
+                    child: CircularProgressIndicator(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+        ],
       );
     } else {
       player = _Poster(widget.clip.posterUrl);
     }
+    final clip = widget.clip;
     return ColoredBox(
       color: Colors.black,
       child: Column(
         children: [
+          // As large as the screen allows: full width if the height fits,
+          // otherwise full height. Pinned to the top, no empty band above.
           Expanded(
-            child: Center(
-              child: AspectRatio(aspectRatio: 9 / 16, child: player),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                var w = box.maxWidth;
+                var h = w * 16 / 9;
+                if (h > box.maxHeight) {
+                  h = box.maxHeight;
+                  w = h * 9 / 16;
+                }
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      w < box.maxWidth ? 12 : 0,
+                    ),
+                    child: SizedBox(width: w, height: h, child: player),
+                  ),
+                );
+              },
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 6),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(child: _info()),
-                const SizedBox(width: 8),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final a in _actions(context, sound: false))
-                      Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: a,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        clip.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          'Хризотил КМ · ${clip.date}',
+                          if (_startup != null)
+                            'старт ${(_startup!.inMilliseconds / 1000).toStringAsFixed(1)} с',
+                        ].join(' · '),
+                        style: const TextStyle(
+                          color: Colors.white60,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                for (final a in _actions(context, sound: false, compact: true))
+                  a,
               ],
             ),
           ),
@@ -414,6 +485,25 @@ class _ClipPageState extends State<_ClipPage> {
             color: Colors.black,
             child: Center(child: player),
           ),
+          // Soft shade at the top and bottom so the header, title and
+          // buttons stay readable over any frame.
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x99000000),
+                    Color(0x00000000),
+                    Color(0x00000000),
+                    Color(0xB3000000),
+                  ],
+                  stops: [0, 0.22, 0.6, 1],
+                ),
+              ),
+            ),
+          ),
           Positioned(
             right: 12,
             bottom: 110,
@@ -432,7 +522,11 @@ class _Action extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.color = Colors.white,
+    this.compact = false,
   });
+
+  /// In a row under the player: no circle, a bit smaller.
+  final bool compact;
 
   final IconData icon;
   final String label;
@@ -441,6 +535,13 @@ class _Action extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (compact) {
+      return IconButton(
+        tooltip: label,
+        onPressed: onTap,
+        icon: Icon(icon, color: color, size: 26),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
