@@ -12,8 +12,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
-/// Widest the app content gets on big screens (points).
+/// Widest the app content gets on phones in landscape and similar (points).
 const _maxContentWidth = 720.0;
+
+/// Tablets (iPad, unfolded foldables) use more of the screen: news lists go
+/// into two or three columns, articles and settings keep a readable column.
+const _maxTabletWidth = 1200.0;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,7 +79,10 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
         // Foldables opened, landscape, iPhone Duo inner screen: keep a
         // readable column in the middle instead of stretched lines and cards.
         final width = media.size.width;
-        final column = width > _maxContentWidth ? _maxContentWidth : width;
+        final cap = media.size.shortestSide >= 600
+            ? _maxTabletWidth
+            : _maxContentWidth;
+        final column = width > cap ? cap : width;
         final content = MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(combined),
@@ -83,7 +90,7 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
           ),
           child: child ?? const SizedBox.shrink(),
         );
-        if (width <= _maxContentWidth) {
+        if (width <= cap) {
           return content;
         }
         return ColoredBox(

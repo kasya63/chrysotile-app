@@ -6,6 +6,7 @@ import 'package:chrysotile_app/shared/widgets/error_state.dart';
 import 'package:chrysotile_app/shared/widgets/post_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class BookmarksScreen extends ConsumerWidget {
   const BookmarksScreen({super.key});
@@ -16,7 +17,7 @@ class BookmarksScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: SafeArea(
+      body: ReadableWidth(child: SafeArea(
         bottom: false,
         child: bookmarks.when(
                 loading: () =>
@@ -162,7 +163,7 @@ class BookmarksScreen extends ConsumerWidget {
                   ],
                 ),
         ),
-      ),
+      )),
     );
   }
 
@@ -389,7 +390,7 @@ class NotesListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: liveItems.isEmpty
+      body: ReadableWidth(child: liveItems.isEmpty
           ? const Center(child: Text('В этой папке пока пусто'))
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -400,7 +401,7 @@ class NotesListScreen extends ConsumerWidget {
                   folders: folders,
                 );
               },
-            ),
+            )),
     );
   }
 }

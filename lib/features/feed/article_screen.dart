@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 void openArticle(BuildContext context, int id) {
   Navigator.of(context).push(
@@ -131,7 +132,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: post.when(
+      body: ReadableWidth(child: post.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorState(
           message: error.toString(),
@@ -285,7 +286,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

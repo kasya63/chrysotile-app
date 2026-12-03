@@ -3,6 +3,7 @@ import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 /// Current text scale (system "Larger Text" x in-app A/A/A), used to size
 /// fixed-height cards so large fonts never overflow.
@@ -235,7 +236,9 @@ class HeroTodayCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: AspectRatio(
-          aspectRatio: 1.0,
+          // Square on phones; on tablets a square lead photo would fill the
+          // whole screen, so it becomes a wide banner.
+          aspectRatio: isTwoColumn(context) ? 2.1 : 1.0,
           child: Stack(
             fit: StackFit.expand,
             children: [

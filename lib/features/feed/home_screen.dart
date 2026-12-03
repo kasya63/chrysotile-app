@@ -11,6 +11,7 @@ import 'package:chrysotile_app/shared/widgets/post_cards.dart';
 import 'package:chrysotile_app/shared/widgets/search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -133,6 +134,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onBookmarkTap: () => _bookmark(listPost),
         );
     }
+  }
+
+  /// Tablets: an even grid of photo cards (two columns, three on wide
+  /// screens); the rubric carousel keeps the full width.
+  Widget _tabletFeed(
+    BuildContext context,
+    List<_FeedBlock> blocks,
+    bool loadingMore,
+  ) {
+    final columns = MediaQuery.sizeOf(context).width >= 1000 ? 3 : 2;
+    final rows = <Widget>[];
+    var row = <Widget>[];
+    void flush() {
+      if (row.isEmpty) {
+        return;
+      }
+      while (row.length < columns) {
+        row.add(const SizedBox.shrink());
+      }
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var k = 0; k < row.length; k++) ...[
+              if (k > 0) const SizedBox(width: 16),
+              Expanded(child: row[k]),
+            ],
+          ],
+        ),
+      );
+      row = <Widget>[];
+    }
+
+    for (final block in blocks) {
+      if (block.kind == _BlockKind.carousel) {
+        flush();
+        rows.add(_buildBlock(context, block));
+        continue;
+      }
+      for (final post in block.posts) {
+        row.add(_buildBlock(context, _FeedBlock(_BlockKind.big, [post])));
+        if (row.length == columns) {
+          flush();
+        }
+      }
+    }
+    flush();
+    if (loadingMore) {
+      rows.add(
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      sliver: SliverList(delegate: SliverChildListDelegate(rows)),
+    );
   }
 
   @override
@@ -328,6 +388,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       )
+                    else if (isTwoColumn(context))
+                      _tabletFeed(context, blocks, latest.loadingMore)
                     else
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),

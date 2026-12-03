@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 const _socialBase =
     'https://chrysotile.kz/wp-content/themes/chrysotile-theme/assets/social';
@@ -135,7 +136,7 @@ class MoreScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor:
           isDark ? AppColors.darkPageBackground : const Color(0xFFF5F7FB),
-      body: SafeArea(
+      body: ReadableWidth(child: SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -187,7 +188,7 @@ class MoreScreen extends ConsumerWidget {
             _Footer(palette: p, version: version),
           ],
         ),
-      ),
+      )),
     );
   }
 }

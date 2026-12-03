@@ -4,6 +4,7 @@ import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 const notificationTopicOptions = <MapEntry<String, String>>[
   MapEntry('cat_glavnye', 'Главное'),
@@ -47,7 +48,7 @@ class NotificationsScreen extends ConsumerWidget {
           child: const Text('Уведомления'),
         ),
       ),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           Text(
@@ -127,7 +128,7 @@ class NotificationsScreen extends ConsumerWidget {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

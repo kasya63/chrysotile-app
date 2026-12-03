@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 final _textScaleLabels = TextScaleStore.labels;
 
@@ -45,7 +46,7 @@ class SettingsScreen extends ConsumerWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           _ChoiceRow<double>(
@@ -105,7 +106,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           const _ClearCacheButton(),
         ],
-      ),
+      )),
     );
   }
 
