@@ -136,61 +136,111 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  /// Tablets: an even grid of photo cards (two columns, three on wide
-  /// screens); the rubric carousel keeps the full width.
+  /// Tablets: the same mix as on phones, laid out across the width. The
+  /// feed cycles through four kinds of rows: a lead story with two list
+  /// cards beside it, a strip of small photo cards, a block of list cards in
+  /// two columns, and a row of big cards. The rubric carousel keeps the full
+  /// width after the first two rows.
   Widget _tabletFeed(
     BuildContext context,
     List<_FeedBlock> blocks,
     bool loadingMore,
   ) {
-    final columns = MediaQuery.sizeOf(context).width >= 1000 ? 3 : 2;
-    final rows = <Widget>[];
-    var row = <Widget>[];
-    void flush() {
-      if (row.isEmpty) {
-        return;
-      }
-      while (row.length < columns) {
-        row.add(const SizedBox.shrink());
-      }
-      rows.add(
-        Row(
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
+    final columns = wide ? 3 : 2;
+    final posts = [
+      for (final block in blocks)
+        if (block.kind != _BlockKind.carousel) ...block.posts,
+    ];
+    final carousels = [
+      for (final block in blocks)
+        if (block.kind == _BlockKind.carousel) _buildBlock(context, block),
+    ];
+
+    Widget big(PostCard post) =>
+        _buildBlock(context, _FeedBlock(_BlockKind.big, [post]));
+    Widget list(PostCard post) =>
+        _buildBlock(context, _FeedBlock(_BlockKind.list, [post]));
+    Widget evenRow(List<Widget> children, int slots) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (var k = 0; k < row.length; k++) ...[
+            for (var k = 0; k < slots; k++) ...[
               if (k > 0) const SizedBox(width: 16),
-              Expanded(child: row[k]),
+              Expanded(
+                child: k < children.length
+                    ? children[k]
+                    : const SizedBox.shrink(),
+              ),
             ],
           ],
-        ),
-      );
-      row = <Widget>[];
-    }
+        );
 
-    // A carousel waits until the current row of cards is full, so the grid
-    // never shows a half-empty row in the middle of the feed.
-    final pending = <Widget>[];
-    for (final block in blocks) {
-      if (block.kind == _BlockKind.carousel) {
-        final carousel = _buildBlock(context, block);
-        if (row.isEmpty) {
-          rows.add(carousel);
-        } else {
-          pending.add(carousel);
-        }
+    final rows = <Widget>[];
+    var i = 0;
+    var step = 0;
+    while (i < posts.length) {
+      final left = posts.length - i;
+      if (i >= _mixedLayoutLimit) {
+        // Long scroll: a calm two-column list.
+        rows.add(
+          evenRow([for (final p in posts.skip(i).take(2)) list(p)], 2),
+        );
+        i += 2;
         continue;
       }
-      for (final post in block.posts) {
-        row.add(_buildBlock(context, _FeedBlock(_BlockKind.big, [post])));
-        if (row.length == columns) {
-          flush();
-          rows.addAll(pending);
-          pending.clear();
-        }
+      switch (step % 4) {
+        case 0 when left >= (wide ? 4 : 3):
+          // Wide screens fit three list cards beside the lead story.
+          final side = wide ? 3 : 2;
+          rows.add(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: wide ? 3 : 1, child: big(posts[i])),
+                const SizedBox(width: 16),
+                Expanded(
+                  flex: wide ? 2 : 1,
+                  child: Column(
+                    children: [
+                      for (final p in posts.sublist(i + 1, i + 1 + side))
+                        list(p),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+          i += 1 + side;
+        case 1 when left >= columns + 1:
+          rows.add(
+            NewsPairRow(
+              posts: posts.sublist(i, i + columns + 1),
+              onTap: (post) => openArticle(context, post.id),
+            ),
+          );
+          i += columns + 1;
+        case 2 when left >= 4:
+          for (var k = 0; k < 2; k++) {
+            rows.add(
+              evenRow([list(posts[i]), list(posts[i + 1])], 2),
+            );
+            i += 2;
+          }
+        default:
+          final take = left < columns ? left : columns;
+          rows.add(
+            evenRow([for (final p in posts.sublist(i, i + take)) big(p)],
+                columns),
+          );
+          i += take;
+      }
+      step += 1;
+      if (step == 2) {
+        rows.addAll(carousels);
+        carousels.clear();
       }
     }
-    flush();
-    rows.addAll(pending);
+    rows.addAll(carousels);
     if (loadingMore) {
       rows.add(
         const Padding(

@@ -274,6 +274,13 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
                       ),
                 ),
                 const SizedBox(height: 12),
+                // iPad: the related stories as photo cards in one row.
+                if (isTwoColumn(context))
+                  NewsPairRow(
+                    posts: related,
+                    onTap: (item) => openArticle(context, item.id),
+                  )
+                else
                 ...related.map(
                   (item) {
                     final relatedBookmarked =

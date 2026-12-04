@@ -425,14 +425,16 @@ class NewsPairRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
+        // Two cards on phones; tablets pass three or four.
         children: [
-          Expanded(child: _GridCard(post: posts[0], onTap: () => onTap(posts[0]))),
-          const SizedBox(width: 12),
-          Expanded(
-            child: posts.length > 1
-                ? _GridCard(post: posts[1], onTap: () => onTap(posts[1]))
-                : const SizedBox.shrink(),
-          ),
+          for (var k = 0; k < (posts.length < 2 ? 2 : posts.length); k++) ...[
+            if (k > 0) const SizedBox(width: 12),
+            Expanded(
+              child: k < posts.length
+                  ? _GridCard(post: posts[k], onTap: () => onTap(posts[k]))
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ],
       ),
     );
@@ -615,7 +617,13 @@ class NewsListCard extends StatelessWidget {
     final scale = textScaleOf(context);
     // Height grows with the text size so nothing is clipped or overlaps;
     // the thumbnail itself stays a fixed 4:3 so all cards line up.
-    final cardHeight = (112.0 * scale).clamp(112.0, 190.0).toDouble();
+    // iPad: a taller card and a bigger photo, so three lines of the larger
+    // tablet text always fit.
+    final tablet = isTwoColumn(context);
+    final cardHeight = tablet
+        ? (140.0 * scale).clamp(140.0, 240.0).toDouble()
+        : (112.0 * scale).clamp(112.0, 190.0).toDouble();
+    final thumbWidth = tablet ? 160.0 : 120.0;
 
     final titleStyle = TextStyle(
       fontSize: 16,
@@ -651,8 +659,8 @@ class NewsListCard extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(10),
                             child: SizedBox(
-                              width: 120,
-                              height: 90,
+                              width: thumbWidth,
+                              height: thumbWidth * 3 / 4,
                               child: _networkImage(image, placeholder),
                             ),
                           ),
