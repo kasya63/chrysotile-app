@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class ErrorState extends StatelessWidget {
@@ -21,7 +22,7 @@ class ErrorState extends StatelessWidget {
             const Icon(Icons.cloud_off_outlined, size: 40),
             const SizedBox(height: 12),
             Text(
-              'Не удалось загрузить данные',
+              context.l10n.loadFailed,
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -34,7 +35,7 @@ class ErrorState extends StatelessWidget {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: onRetry,
-              child: const Text('Повторить'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),

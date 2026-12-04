@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'dart:io';
 
 import 'package:chrysotile_app/core/api/api_error.dart';
@@ -57,7 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final loading = auth.isLoading;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Вход')),
+      appBar: AppBar(title: Text(context.l10n.loginTitle)),
       body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -67,7 +68,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Войдите, чтобы комментировать и пользоваться профилем.',
+                  context.l10n.loginIntro,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -80,7 +81,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   decoration: const InputDecoration(labelText: 'Email'),
                   validator: (value) {
                     if (value == null || !value.contains('@')) {
-                      return 'Введите корректный email';
+                      return context.l10n.emailInvalid;
                     }
                     return null;
                   },
@@ -90,10 +91,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   controller: _passwordController,
                   obscureText: true,
                   autofillHints: const [AutofillHints.password],
-                  decoration: const InputDecoration(labelText: 'Пароль'),
+                  decoration: InputDecoration(labelText: context.l10n.passwordLabel),
                   validator: (value) {
                     if (value == null || value.length < 8) {
-                      return 'Минимум 8 символов';
+                      return context.l10n.passwordMin;
                     }
                     return null;
                   },
@@ -116,7 +117,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Войти'),
+                      : Text(context.l10n.login),
                 ),
                 TextButton(
                   onPressed: loading
@@ -128,7 +129,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           );
                         },
-                  child: const Text('Создать аккаунт'),
+                  child: Text(context.l10n.createAccount),
                 ),
               ],
             ),
@@ -193,8 +194,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return;
     }
     if (!_consent) {
-      setState(() => _error =
-          'Чтобы продолжить, примите условия использования и политику конфиденциальности.');
+      setState(() => _error = context.l10n.acceptTermsRequired);
       return;
     }
 
@@ -231,20 +231,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             children: [
-              const Text(
-                'Регистрация',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              Text(
+                context.l10n.registerTitle,
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               Text(
-                'Чтобы комментировать новости.',
+                context.l10n.registerIntro,
                 style: TextStyle(fontSize: 14, color: soft),
               ),
               const SizedBox(height: 16),
               Center(
                 child: Semantics(
                   button: true,
-                  label: 'Добавить фото профиля',
+                  label: context.l10n.addProfilePhoto,
                   child: InkWell(
                     onTap: loading ? null : _pickAvatar,
                     borderRadius: BorderRadius.circular(60),
@@ -266,8 +266,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _avatarPath == null
-                              ? 'Добавить фото (необязательно)'
-                              : 'Сменить фото',
+                              ? context.l10n.addPhotoOptional
+                              : context.l10n.changePhoto,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -289,10 +289,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.givenName],
-                      decoration: const InputDecoration(labelText: 'Имя *'),
+                      decoration: InputDecoration(labelText: context.l10n.firstNameRequiredLabel),
                       validator: (value) =>
                           (value == null || value.trim().isEmpty)
-                              ? 'Укажите имя'
+                              ? context.l10n.firstNameRequired
                               : null,
                     ),
                   ),
@@ -303,7 +303,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.familyName],
-                      decoration: const InputDecoration(labelText: 'Фамилия'),
+                      decoration: InputDecoration(labelText: context.l10n.lastNameLabel),
                     ),
                   ),
                 ],
@@ -318,7 +318,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 validator: (value) {
                   final v = value?.trim() ?? '';
                   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
-                    return 'Введите корректный email';
+                    return context.l10n.emailInvalid;
                   }
                   return null;
                 },
@@ -329,10 +329,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 obscureText: _obscure,
                 autofillHints: const [AutofillHints.newPassword],
                 decoration: InputDecoration(
-                  labelText: 'Пароль *',
-                  helperText: 'Не меньше 8 символов',
+                  labelText: context.l10n.passwordRequiredLabel,
+                  helperText: context.l10n.passwordHelper,
                   suffixIcon: IconButton(
-                    tooltip: _obscure ? 'Показать пароль' : 'Скрыть пароль',
+                    tooltip: _obscure
+                        ? context.l10n.showPassword
+                        : context.l10n.hidePassword,
                     onPressed: () => setState(() => _obscure = !_obscure),
                     icon: Icon(
                       _obscure
@@ -342,7 +344,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
                 validator: (value) => (value == null || value.length < 8)
-                    ? 'Минимум 8 символов'
+                    ? context.l10n.passwordMin
                     : null,
               ),
               const SizedBox(height: 12),
@@ -358,23 +360,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       padding: const EdgeInsets.only(top: 12),
                       child: Wrap(
                         children: [
-                          Text('Принимаю ',
+                          Text(context.l10n.acceptPrefix,
                               style: TextStyle(fontSize: 14, color: soft)),
                           _InlineLink(
-                            label: 'Условия использования',
+                            label: context.l10n.termsLink,
                             color: accent,
                             onTap: () => _openDoc(
-                              'Условия использования',
+                              context.l10n.termsOfUse,
                               AppConfig.termsAsset,
                             ),
                           ),
-                          Text(' и ',
+                          Text(context.l10n.acceptAnd,
                               style: TextStyle(fontSize: 14, color: soft)),
                           _InlineLink(
-                            label: 'Политику конфиденциальности',
+                            label: context.l10n.privacyLink,
                             color: accent,
                             onTap: () => _openDoc(
-                              'Политика конфиденциальности',
+                              context.l10n.privacyPolicy,
                               AppConfig.privacyPolicyAsset,
                             ),
                           ),
@@ -403,9 +405,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text(
-                        'Зарегистрироваться',
-                        style: TextStyle(
+                    : Text(
+                        context.l10n.registerButton,
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                         ),

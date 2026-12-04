@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_widget_description">Latest news from Zhitikara and the region</string>
+    <string name="news_widget_empty">News will appear when you\'re online.</string>
+</resources>

@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -5,11 +6,11 @@ class StubPageScreen extends StatelessWidget {
   const StubPageScreen({
     super.key,
     required this.title,
-    this.message = 'Раздел скоро появится.',
+    this.message,
   });
 
   final String title;
-  final String message;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,7 @@ class StubPageScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                message,
+                message ?? context.l10n.comingSoon,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: isDark

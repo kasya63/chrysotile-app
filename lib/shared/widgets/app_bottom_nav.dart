@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -45,7 +46,7 @@ class AppBottomNav extends StatelessWidget {
                 _NavItem(
                   icon: Icons.home_outlined,
                   selectedIcon: Icons.home_rounded,
-                  label: 'Главная',
+                  label: context.l10n.navHome,
                   selected: selectedIndex == 0,
                   activeColor: active,
                   inactiveColor: inactive,
@@ -55,7 +56,7 @@ class AppBottomNav extends StatelessWidget {
                 _NavItem(
                   icon: Icons.bookmark_border_rounded,
                   selectedIcon: Icons.bookmark_rounded,
-                  label: 'Закладки',
+                  label: context.l10n.navBookmarks,
                   selected: selectedIndex == 1,
                   activeColor: active,
                   inactiveColor: inactive,
@@ -65,7 +66,7 @@ class AppBottomNav extends StatelessWidget {
                 _NavItem(
                   icon: Icons.grid_view_outlined,
                   selectedIcon: Icons.grid_view_rounded,
-                  label: 'Ещё',
+                  label: context.l10n.navMore,
                   selected: selectedIndex == 2,
                   activeColor: active,
                   inactiveColor: inactive,
@@ -132,6 +133,9 @@ class _NavItem extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,

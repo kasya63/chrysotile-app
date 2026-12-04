@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/categories/category_feed_screen.dart';
 import 'package:chrysotile_app/features/feed/feed_providers.dart';
@@ -17,7 +18,7 @@ class CategoriesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Рубрики'),
+        title: Text(context.l10n.categoriesTitle),
       ),
       body: ReadableWidth(child: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -27,7 +28,7 @@ class CategoriesScreen extends ConsumerWidget {
         ),
         data: (items) {
           if (items.isEmpty) {
-            return const Center(child: Text('Рубрики пока пусты'));
+            return Center(child: Text(context.l10n.categoriesEmpty));
           }
 
           return RefreshIndicator(
@@ -87,7 +88,7 @@ class CategoriesScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${category.count} материалов',
+                                  context.l10n.materialsCount(category.count),
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: isDark

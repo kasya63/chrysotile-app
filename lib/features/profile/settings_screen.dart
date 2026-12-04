@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'dart:io';
 
 import 'package:chrysotile_app/core/notifications/push_service.dart';
@@ -14,18 +15,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
-final _textScaleLabels = TextScaleStore.labels;
+Map<ThemeMode, String> _themeLabels(AppLocalizations l) => {
+      ThemeMode.system: l.themeAuto,
+      ThemeMode.light: l.themeLight,
+      ThemeMode.dark: l.themeDark,
+    };
 
-const _themeLabels = {
-  ThemeMode.system: 'Авто',
-  ThemeMode.light: 'Светлая',
-  ThemeMode.dark: 'Тёмная',
-};
+Map<bool, String> _bodyFontLabels(AppLocalizations l) => {
+      false: l.bodyFontApp,
+      true: l.bodyFontSerif,
+    };
 
-const _bodyFontLabels = {
-  false: 'Как в приложении',
-  true: 'PT Serif (с засечками)',
-};
+/// '' stands for "same as the phone".
+Map<String, String> _languageLabels(AppLocalizations l) => {
+      '': l.languageSystem,
+      ...appLanguageNames,
+    };
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -36,28 +41,30 @@ class SettingsScreen extends ConsumerWidget {
     final appearance = ref.watch(appearanceProvider);
     final textScale = ref.watch(textScaleProvider);
     final pushEnabled = ref.watch(pushEnabledProvider);
+    final locale = ref.watch(appLocaleProvider);
+    final l = context.l10n;
 
     Widget divider() => Divider(height: 1, color: p.border);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Настройки',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: Text(
+          l.settingsTitle,
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           _ChoiceRow<double>(
-            label: 'Размер текста в новостях',
+            label: l.settingTextSize,
             value: textScale,
-            options: _textScaleLabels,
+            options: TextScaleStore.labels(l),
             onSave: (v) => ref.read(textScaleProvider.notifier).setScale(v),
           ),
           divider(),
           _ChoiceRow<String>(
-            label: 'Шрифт',
+            label: l.settingFont,
             value: appearance.font,
             options: {for (final f in AppFonts.uiFonts) f: f},
             optionFont: (f) => f,
@@ -65,27 +72,36 @@ class SettingsScreen extends ConsumerWidget {
           ),
           divider(),
           _ChoiceRow<bool>(
-            label: 'Шрифт текста статей',
+            label: l.settingBodyFont,
             value: appearance.serifBody,
-            options: _bodyFontLabels,
+            options: _bodyFontLabels(l),
             optionFont: (v) => v ? AppFonts.serif : appearance.font,
             onSave: (v) =>
                 ref.read(appearanceProvider.notifier).setSerifBody(v),
           ),
           divider(),
           _ChoiceRow<ThemeMode>(
-            label: 'Тема',
+            label: l.settingTheme,
             value: appearance.themeMode,
-            options: _themeLabels,
+            options: _themeLabels(l),
             onSave: (v) =>
                 ref.read(appearanceProvider.notifier).setThemeMode(v),
           ),
           divider(),
+          _ChoiceRow<String>(
+            label: l.settingLanguage,
+            value: locale?.languageCode ?? '',
+            options: _languageLabels(l),
+            onSave: (v) => ref
+                .read(appLocaleProvider.notifier)
+                .setLanguage(v.isEmpty ? null : v),
+          ),
+          divider(),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text(
-              'Push-уведомления',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            title: Text(
+              l.settingPush,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             value: pushEnabled.valueOrNull ?? false,
             onChanged: pushEnabled.isLoading
@@ -96,7 +112,7 @@ class SettingsScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 4),
               child: Text(
-                'Рубрики, о которых присылать уведомления',
+                l.settingPushTopics,
                 style: TextStyle(fontSize: 13, color: p.soft),
               ),
             ),
@@ -117,22 +133,16 @@ class SettingsScreen extends ConsumerWidget {
   ) async {
     final service = ref.read(pushServiceProvider);
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     if (on) {
       final result = await service.enable();
       if (result == PushRegistrationResult.denied) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Уведомления запрещены в настройках телефона. '
-              'Разрешите их для Chrysotile News.',
-            ),
-          ),
+          SnackBar(content: Text(l.pushDeniedSystem)),
         );
       } else if (result != PushRegistrationResult.registered) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Не удалось включить уведомления. Попробуйте ещё раз.'),
-          ),
+          SnackBar(content: Text(l.pushEnableFailed)),
         );
       }
     } else {
@@ -155,7 +165,10 @@ class _TopicChecklist extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             dense: true,
             controlAffinity: ListTileControlAffinity.leading,
-            title: Text(entry.value, style: const TextStyle(fontSize: 15)),
+            title: Text(
+              notificationTopicLabel(context.l10n, entry.key),
+              style: const TextStyle(fontSize: 15),
+            ),
             value: topics.contains(entry.key),
             onChanged: (v) => ref
                 .read(pushTopicsProvider.notifier)
@@ -274,9 +287,9 @@ class _ChoiceRow<T> extends StatelessWidget {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: () => Navigator.of(sheetContext).pop(picked),
-                child: const Text(
-                  'Сохранить',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                child: Text(
+                  context.l10n.save,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                 ),
               ),
               TextButton(
@@ -285,7 +298,7 @@ class _ChoiceRow<T> extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.of(sheetContext).pop(),
                 child: Text(
-                  'Отменить',
+                  context.l10n.discard,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -332,7 +345,9 @@ class _ClearCacheButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = MorePalette.of(context);
     final size = ref.watch(_cacheSizeProvider).valueOrNull;
-    final mb = size == null ? '' : ' · ~${(size / (1024 * 1024)).ceil()} МБ';
+    final mb = size == null
+        ? ''
+        : ' · ${context.l10n.cacheSizeMb((size / (1024 * 1024)).ceil())}';
     return Center(
       child: TextButton(
         style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
@@ -352,12 +367,12 @@ class _ClearCacheButton extends ConsumerWidget {
           ref.read(offlineSyncProvider).resync();
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Кэш очищен')),
+              SnackBar(content: Text(context.l10n.cacheCleared)),
             );
           }
         },
         child: Text(
-          'Очистить кэш приложения$mb',
+          '${context.l10n.clearCache}$mb',
           style: TextStyle(fontSize: 14, color: p.soft),
         ),
       ),

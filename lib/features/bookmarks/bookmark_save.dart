@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/core/storage/bookmarks_store.dart';
 import 'package:chrysotile_app/features/feed/feed_providers.dart';
@@ -27,16 +28,16 @@ Future<void> handleBookmarkTap({
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ListTile(
+            ListTile(
               title: Text(
-                'Сохранить в заметки',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                context.l10n.saveToNotes,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
             ListTile(
               leading: const Icon(Icons.bookmark_add_outlined),
-              title: const Text('В заметки'),
-              subtitle: const Text('Без папки'),
+              title: Text(context.l10n.toNotes),
+              subtitle: Text(context.l10n.noFolder),
               onTap: () => Navigator.pop(context, ''),
             ),
             if (folders.isNotEmpty) const Divider(height: 1),
@@ -47,7 +48,7 @@ Future<void> handleBookmarkTap({
                       ? Icons.schedule
                       : Icons.folder_outlined,
                 ),
-                title: Text(folder.name),
+                title: Text(context.l10n.folderName(folder.id, folder.name)),
                 onTap: () => Navigator.pop(context, folder.id),
               ),
             ),
