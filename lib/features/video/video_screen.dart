@@ -211,6 +211,10 @@ class _ClipPageState extends State<_ClipPage> {
         controller: _yt!,
         aspectRatio: 9 / 16,
         enableFullScreenOnVerticalDrag: false,
+        // Its fullscreen uses whole-screen coordinates, but the player lives
+        // in this page's Overlay: in landscape (iPad, Duo, a turned iPhone)
+        // only a sliver of it would show. Our page already sizes it.
+        autoFullScreen: false,
         backgroundColor: Colors.black,
       );
       // The plugin draws the web player in the nearest Overlay: keep it in
@@ -291,8 +295,9 @@ class _ClipPageState extends State<_ClipPage> {
             children: [
               Center(
                 child: ClipRRect(
-                  borderRadius:
-                      BorderRadius.circular(w < box.maxWidth - 1 ? 12 : 0),
+                  borderRadius: BorderRadius.circular(
+                    w < box.maxWidth - 1 ? 12 : 0,
+                  ),
                   child: SizedBox(width: w, height: h, child: player),
                 ),
               ),

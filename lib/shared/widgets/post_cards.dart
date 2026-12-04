@@ -78,8 +78,9 @@ class PostImageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final placeholder =
-        isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
+    final placeholder = isDark
+        ? AppColors.darkBorder
+        : AppColors.thumbnailPlaceholder;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
@@ -97,8 +98,10 @@ class PostImageFrame extends StatelessWidget {
                 left: 10,
                 bottom: 10,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(6),
@@ -128,8 +131,9 @@ class _CategoryBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final category =
-        post.categories.isNotEmpty ? post.categories.first.name : context.l10n.news;
+    final category = post.categories.isNotEmpty
+        ? post.categories.first.name
+        : context.l10n.news;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -172,7 +176,9 @@ class _MetaRow extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(
           child: Text(
-            post.dateDisplay.isNotEmpty ? post.dateDisplay : context.l10n.dateFallback,
+            post.dateDisplay.isNotEmpty
+                ? post.dateDisplay
+                : context.l10n.dateFallback,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style.copyWith(color: metaColor),
@@ -188,10 +194,7 @@ class _MetaRow extends StatelessWidget {
 }
 
 class _BookmarkButton extends StatelessWidget {
-  const _BookmarkButton({
-    required this.filled,
-    required this.onTap,
-  });
+  const _BookmarkButton({required this.filled, required this.onTap});
 
   final bool filled;
   final VoidCallback onTap;
@@ -216,11 +219,7 @@ class _BookmarkButton extends StatelessWidget {
 
 /// Big photo lead story ("Главное").
 class HeroTodayCard extends StatelessWidget {
-  const HeroTodayCard({
-    super.key,
-    required this.post,
-    required this.onTap,
-  });
+  const HeroTodayCard({super.key, required this.post, required this.onTap});
 
   final PostCard post;
   final VoidCallback onTap;
@@ -229,8 +228,9 @@ class HeroTodayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = post.image.hasUrl ? post.image : post.thumbnail;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final placeholder =
-        isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
+    final placeholder = isDark
+        ? AppColors.darkBorder
+        : AppColors.thumbnailPlaceholder;
 
     return GestureDetector(
       onTap: onTap,
@@ -243,8 +243,8 @@ class HeroTodayCard extends StatelessWidget {
               ? 1.0
               // iPad landscape: a lower banner so the feed shows below it.
               : MediaQuery.orientationOf(context) == Orientation.landscape
-                  ? 3.0
-                  : 2.1,
+              ? 3.0
+              : 2.1,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -266,8 +266,10 @@ class HeroTodayCard extends StatelessWidget {
                 left: 14,
                 top: 14,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.blue.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(4),
@@ -291,7 +293,9 @@ class HeroTodayCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
+                      post.title.isNotEmpty
+                          ? post.title
+                          : context.l10n.newsItemFallback,
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -378,8 +382,9 @@ class BigNewsCard extends StatelessWidget {
                   )
                 else
                   ClipRRect(
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(14)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(14),
+                    ),
                     child: AspectRatio(aspectRatio: 16 / 10, child: photo),
                   ),
                 Padding(
@@ -392,7 +397,9 @@ class BigNewsCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
-                          post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
+                          post.title.isNotEmpty
+                              ? post.title
+                              : context.l10n.newsItemFallback,
                           maxLines: height == null ? 5 : 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -431,11 +438,7 @@ class BigNewsCard extends StatelessWidget {
 
 /// Two compact cards side by side.
 class NewsPairRow extends StatelessWidget {
-  const NewsPairRow({
-    super.key,
-    required this.posts,
-    required this.onTap,
-  });
+  const NewsPairRow({super.key, required this.posts, required this.onTap});
 
   final List<PostCard> posts;
   final void Function(PostCard post) onTap;
@@ -472,8 +475,9 @@ class _GridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final image = post.image.hasUrl ? post.image : post.thumbnail;
-    final placeholder =
-        isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
+    final placeholder = isDark
+        ? AppColors.darkBorder
+        : AppColors.thumbnailPlaceholder;
 
     return GestureDetector(
       onTap: onTap,
@@ -538,8 +542,9 @@ class NewsCarousel extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = textScaleOf(context);
     final height = 150 + 36 + 3 * 20.0 * scale;
-    final placeholder =
-        isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
+    final placeholder = isDark
+        ? AppColors.darkBorder
+        : AppColors.thumbnailPlaceholder;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -585,15 +590,16 @@ class NewsCarousel extends StatelessWidget {
                         const SizedBox(height: 8),
                         Expanded(
                           child: Text(
-                            post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
+                            post.title.isNotEmpty
+                                ? post.title
+                                : context.l10n.newsItemFallback,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               height: 1.25,
-                              color:
-                                  isDark ? AppColors.darkText : Colors.black,
+                              color: isDark ? AppColors.darkText : Colors.black,
                             ),
                           ),
                         ),
@@ -640,8 +646,9 @@ class NewsListCard extends StatelessWidget {
     final image = post.thumbnail.hasUrl ? post.thumbnail : post.image;
     final hasImage = image.hasUrl;
     final showFilled = bookmarked || forceBookmarkedStyle;
-    final placeholder =
-        isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
+    final placeholder = isDark
+        ? AppColors.darkBorder
+        : AppColors.thumbnailPlaceholder;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
     final scale = textScaleOf(context);
     // Height grows with the text size so nothing is clipped or overlaps;
@@ -701,13 +708,26 @@ class NewsListCard extends StatelessWidget {
                                 _CategoryBadge(post),
                                 const SizedBox(height: 4),
                                 Expanded(
-                                  child: Text(
-                                    post.title.isNotEmpty
-                                        ? post.title
-                                        : context.l10n.newsItemFallback,
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: titleStyle,
+                                  // As many whole lines as fit (up to 3), so
+                                  // the last one ends with «…» instead of
+                                  // being cut in half.
+                                  child: LayoutBuilder(
+                                    builder: (context, box) {
+                                      final line = MediaQuery.textScalerOf(
+                                        context,
+                                      ).scale(16 * 1.25);
+                                      final lines = (box.maxHeight / line)
+                                          .floor()
+                                          .clamp(1, 3);
+                                      return Text(
+                                        post.title.isNotEmpty
+                                            ? post.title
+                                            : context.l10n.newsItemFallback,
+                                        maxLines: lines,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: titleStyle,
+                                      );
+                                    },
                                   ),
                                 ),
                                 _MetaRow(post),
@@ -756,11 +776,7 @@ class NewsListCard extends StatelessWidget {
 
 /// Legacy lead card — prefers [HeroTodayCard] on home.
 class LeadPostCard extends StatelessWidget {
-  const LeadPostCard({
-    super.key,
-    required this.post,
-    required this.onTap,
-  });
+  const LeadPostCard({super.key, required this.post, required this.onTap});
 
   final PostCard post;
   final VoidCallback onTap;
@@ -773,11 +789,7 @@ class LeadPostCard extends StatelessWidget {
 
 /// Compact tile — maps to [NewsListCard] without bookmark action.
 class CompactPostTile extends StatelessWidget {
-  const CompactPostTile({
-    super.key,
-    required this.post,
-    required this.onTap,
-  });
+  const CompactPostTile({super.key, required this.post, required this.onTap});
 
   final PostCard post;
   final VoidCallback onTap;
