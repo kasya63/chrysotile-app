@@ -146,7 +146,18 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
               if (article.image.hasUrl)
                 GestureDetector(
                   onTap: () => openImageViewer(context, article.image.url),
-                  child: PostImageFrame.natural(image: article.image),
+                  // iPad: a near-square photo would take the whole screen;
+                  // keep it to half the height, whole and centred.
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: isTwoColumn(context)
+                            ? MediaQuery.sizeOf(context).height * 0.5
+                            : double.infinity,
+                      ),
+                      child: PostImageFrame.natural(image: article.image),
+                    ),
+                  ),
                 ),
               const SizedBox(height: 16),
               if (article.categories.isNotEmpty) ...[

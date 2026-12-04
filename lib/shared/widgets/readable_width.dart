@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-/// Comfortable reading width for text-heavy screens (points).
-const kReadableWidth = 720.0;
+/// Column width for text-heavy screens (points). On an iPad the text is
+/// larger (see main.dart), so the column can almost fill the screen: it only
+/// narrows in landscape on the 13" model.
+const kReadableWidth = 1100.0;
 
 /// From this width lists of news switch to two columns (iPad, unfolded
 /// foldables).
@@ -33,6 +35,21 @@ class ReadableWidth extends StatelessWidget {
       ),
     );
   }
+}
+
+/// On wide screens pairs [items] into [TwoColumnRow]s; on phones returns
+/// them as they are.
+List<Widget> inTwoColumns(BuildContext context, List<Widget> items) {
+  if (!isTwoColumn(context)) {
+    return items;
+  }
+  return [
+    for (var i = 0; i < items.length; i += 2)
+      TwoColumnRow(
+        left: items[i],
+        right: i + 1 < items.length ? items[i + 1] : null,
+      ),
+  ];
 }
 
 /// Two items side by side with a gap, both top-aligned. A missing second

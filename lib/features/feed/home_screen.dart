@@ -167,20 +167,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       row = <Widget>[];
     }
 
+    // A carousel waits until the current row of cards is full, so the grid
+    // never shows a half-empty row in the middle of the feed.
+    final pending = <Widget>[];
     for (final block in blocks) {
       if (block.kind == _BlockKind.carousel) {
-        flush();
-        rows.add(_buildBlock(context, block));
+        final carousel = _buildBlock(context, block);
+        if (row.isEmpty) {
+          rows.add(carousel);
+        } else {
+          pending.add(carousel);
+        }
         continue;
       }
       for (final post in block.posts) {
         row.add(_buildBlock(context, _FeedBlock(_BlockKind.big, [post])));
         if (row.length == columns) {
           flush();
+          rows.addAll(pending);
+          pending.clear();
         }
       }
     }
     flush();
+    rows.addAll(pending);
     if (loadingMore) {
       rows.add(
         const Padding(

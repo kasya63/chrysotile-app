@@ -392,15 +392,12 @@ class NotesListScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(title)),
       body: ReadableWidth(child: liveItems.isEmpty
           ? const Center(child: Text('В этой папке пока пусто'))
-          : ListView.builder(
+          : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: liveItems.length,
-              itemBuilder: (context, index) {
-                return _BookmarkCard(
-                  item: liveItems[index],
-                  folders: folders,
-                );
-              },
+              children: inTwoColumns(context, [
+                for (final item in liveItems)
+                  _BookmarkCard(item: item, folders: folders),
+              ]),
             )),
     );
   }

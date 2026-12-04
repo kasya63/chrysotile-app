@@ -17,7 +17,6 @@ const _maxContentWidth = 720.0;
 
 /// Tablets (iPad, unfolded foldables) use more of the screen: news lists go
 /// into two or three columns, articles and settings keep a readable column.
-const _maxTabletWidth = 1200.0;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,13 +74,16 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
         final media = MediaQuery.of(context);
         // Respect iOS "Larger Text" together with the in-app A/A/A choice.
         final system = media.textScaler.scale(1.0);
-        final combined = (system * textScale).clamp(1.0, 1.9).toDouble();
+        final tablet = media.size.shortestSide >= 600;
+        // iPad is read from further away: base text one step larger.
+        final combined = (system * textScale * (tablet ? 1.15 : 1.0))
+            .clamp(1.0, tablet ? 2.2 : 1.9)
+            .toDouble();
         // Foldables opened, landscape, iPhone Duo inner screen: keep a
         // readable column in the middle instead of stretched lines and cards.
         final width = media.size.width;
-        final cap = media.size.shortestSide >= 600
-            ? _maxTabletWidth
-            : _maxContentWidth;
+        // iPad: the whole screen is used, each screen lays itself out.
+        final cap = tablet ? double.infinity : _maxContentWidth;
         final column = width > cap ? cap : width;
         final content = MediaQuery(
           data: media.copyWith(

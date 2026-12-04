@@ -369,7 +369,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     return [
-      ...results.items.map((post) {
+      ...inTwoColumns(context, [...results.items.map((post) {
         final bookmarked = ref.watch(isBookmarkedProvider(post.id));
         return NewsListCard(
           post: post,
@@ -383,7 +383,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             );
           },
         );
-      }),
+      })]),
       if (_loadingMore)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),
