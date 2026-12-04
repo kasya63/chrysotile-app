@@ -238,7 +238,12 @@ class HeroTodayCard extends StatelessWidget {
         child: AspectRatio(
           // Square on phones; on tablets a square lead photo would fill the
           // whole screen, so it becomes a wide banner.
-          aspectRatio: isTwoColumn(context) ? 2.1 : 1.0,
+          aspectRatio: !isTwoColumn(context)
+              ? 1.0
+              // iPad landscape: a lower banner so the feed shows below it.
+              : MediaQuery.orientationOf(context) == Orientation.landscape
+                  ? 3.0
+                  : 2.1,
           child: Stack(
             fit: StackFit.expand,
             children: [
