@@ -324,6 +324,7 @@ class BigNewsCard extends StatelessWidget {
     required this.onTap,
     required this.bookmarked,
     required this.onBookmarkTap,
+    this.height,
   });
 
   final PostCard post;
@@ -331,16 +332,21 @@ class BigNewsCard extends StatelessWidget {
   final bool bookmarked;
   final VoidCallback onBookmarkTap;
 
+  /// Fixed card height (iPad lead story next to a column of list cards):
+  /// the photo takes whatever the text leaves, so both columns end level.
+  final double? height;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final image = post.image.hasUrl ? post.image : post.thumbnail;
-    final placeholder =
-        isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
+    final photo = image.hasUrl
+        ? _networkImage(image, placeholder(isDark))
+        : Container(color: placeholder(isDark));
     final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+    final card = Padding(
+      padding: EdgeInsets.only(bottom: height == null ? 16 : 0),
       child: Material(
         color: isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -355,16 +361,21 @@ class BigNewsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(14)),
-                  child: AspectRatio(
-                    aspectRatio: 16 / 10,
-                    child: image.hasUrl
-                        ? _networkImage(image, placeholder)
-                        : Container(color: placeholder),
+                if (height != null)
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(14),
+                      ),
+                      child: SizedBox(width: double.infinity, child: photo),
+                    ),
+                  )
+                else
+                  ClipRRect(
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(14)),
+                    child: AspectRatio(aspectRatio: 16 / 10, child: photo),
                   ),
-                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 6, 8),
                   child: Column(
@@ -376,7 +387,7 @@ class BigNewsCard extends StatelessWidget {
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
                           post.title.isNotEmpty ? post.title : 'Новость',
-                          maxLines: 5,
+                          maxLines: height == null ? 5 : 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 21,
@@ -405,7 +416,11 @@ class BigNewsCard extends StatelessWidget {
         ),
       ),
     );
+    return height == null ? card : SizedBox(height: height, child: card);
   }
+
+  static Color placeholder(bool isDark) =>
+      isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
 }
 
 /// Two compact cards side by side.
@@ -590,6 +605,14 @@ class NewsCarousel extends StatelessWidget {
 }
 
 class NewsListCard extends StatelessWidget {
+  /// Height of a card with a photo (without the 12 pt gap below it).
+  static double heightFor(BuildContext context) {
+    final scale = textScaleOf(context);
+    return isTwoColumn(context)
+        ? (140.0 * scale).clamp(140.0, 240.0).toDouble()
+        : (112.0 * scale).clamp(112.0, 190.0).toDouble();
+  }
+
   const NewsListCard({
     super.key,
     required this.post,
@@ -620,9 +643,7 @@ class NewsListCard extends StatelessWidget {
     // iPad: a taller card and a bigger photo, so three lines of the larger
     // tablet text always fit.
     final tablet = isTwoColumn(context);
-    final cardHeight = tablet
-        ? (140.0 * scale).clamp(140.0, 240.0).toDouble()
-        : (112.0 * scale).clamp(112.0, 190.0).toDouble();
+    final cardHeight = heightFor(context);
     final thumbWidth = tablet ? 160.0 : 120.0;
 
     final titleStyle = TextStyle(

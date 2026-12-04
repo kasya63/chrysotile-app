@@ -192,11 +192,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         case 0 when left >= (wide ? 4 : 3):
           // Wide screens fit three list cards beside the lead story.
           final side = wide ? 3 : 2;
+          final lead = posts[i];
           rows.add(
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: wide ? 3 : 1, child: big(posts[i])),
+                // Same height as the list column, so both end level.
+                Expanded(
+                  flex: wide ? 3 : 1,
+                  child: BigNewsCard(
+                    post: lead,
+                    // Each list card: its height, 1 pt of border, 12 pt gap.
+                    height: side * (NewsListCard.heightFor(context) + 1) +
+                        (side - 1) * 12,
+                    bookmarked: ref.watch(isBookmarkedProvider(lead.id)),
+                    onTap: () => openArticle(context, lead.id),
+                    onBookmarkTap: () => _bookmark(lead),
+                  ),
+                ),
                 const SizedBox(width: 16),
                 Expanded(
                   flex: wide ? 2 : 1,
