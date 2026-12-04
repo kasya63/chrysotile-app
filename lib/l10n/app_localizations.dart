@@ -1407,6 +1407,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Включить уведомления'**
   String get enableNotifications;
+
+  /// No description provided for @signInWithApple.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти через Apple'**
+  String get signInWithApple;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти через Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @orWithEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'или по почте'**
+  String get orWithEmail;
+
+  /// No description provided for @socialLoginFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось войти. Попробуйте ещё раз или войдите по почте.'**
+  String get socialLoginFailed;
+
+  /// No description provided for @deleteAccountWarningSocial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль и аватар будут удалены без возможности восстановления, вход через Apple или Google для этого приложения будет отключён. Комментарии останутся как от «Удалённого пользователя».'**
+  String get deleteAccountWarningSocial;
 }
 
 class _AppLocalizationsDelegate

@@ -732,4 +732,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get enableNotifications => 'Включить уведомления';
+
+  @override
+  String get signInWithApple => 'Войти через Apple';
+
+  @override
+  String get signInWithGoogle => 'Войти через Google';
+
+  @override
+  String get orWithEmail => 'или по почте';
+
+  @override
+  String get socialLoginFailed =>
+      'Не удалось войти. Попробуйте ещё раз или войдите по почте.';
+
+  @override
+  String get deleteAccountWarningSocial =>
+      'Профиль и аватар будут удалены без возможности восстановления, вход через Apple или Google для этого приложения будет отключён. Комментарии останутся как от «Удалённого пользователя».';
 }

@@ -1,4 +1,5 @@
 import 'package:chrysotile_app/core/l10n/l10n.dart';
+import 'package:chrysotile_app/features/auth/social_sign_in_buttons.dart';
 import 'dart:io';
 
 import 'package:chrysotile_app/core/api/api_error.dart';
@@ -74,6 +75,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                const SocialSignInButtons(),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -241,6 +243,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 style: TextStyle(fontSize: 14, color: soft),
               ),
               const SizedBox(height: 16),
+              const SocialSignInButtons(),
               Center(
                 child: Semantics(
                   button: true,

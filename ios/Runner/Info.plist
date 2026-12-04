@@ -21,7 +21,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>chrysotile_app</string>
+	<string>Chrysotile News</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -93,7 +93,19 @@
 				<string>chrysotile</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>google-sign-in</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.763809316429-0mf428578b1bkt3hd84qp5si2o36drss</string>
+			</array>
+		</dict>
 	</array>
+	<key>GIDClientID</key>
+	<string>763809316429-0mf428578b1bkt3hd84qp5si2o36drss.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>763809316429-t9h6oooh0m0drn9doqb6pij8hu0vep7p.apps.googleusercontent.com</string>
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>
 </dict>

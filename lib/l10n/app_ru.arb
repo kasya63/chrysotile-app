@@ -1,6 +1,5 @@
 {
   "@@locale": "ru",
-
   "cancel": "Отмена",
   "save": "Сохранить",
   "delete": "Удалить",
@@ -19,18 +18,14 @@
   "dateFallback": "Дата",
   "loadFailed": "Не удалось загрузить данные",
   "comingSoon": "Раздел скоро появится.",
-
   "navHome": "Главная",
   "navBookmarks": "Закладки",
   "navMore": "Ещё",
-
   "textSizeSmall": "Маленький",
   "textSizeMedium": "Средний",
   "textSizeLarge": "Большой",
-
   "pushChannelName": "Новости",
   "pushChannelDescription": "Уведомления о новых публикациях",
-
   "errGeneric": "Что-то пошло не так. Попробуйте ещё раз.",
   "errBadCredentials": "Неверный email или пароль.",
   "errLoginLocked": "Вход временно ограничен из-за неудачных попыток. Попробуйте через несколько минут.",
@@ -41,8 +36,13 @@
   "errTooManyRequests": "Слишком много запросов. Попробуйте через несколько минут.",
   "errServerUnavailable": "Сервер временно недоступен. Попробуйте позже.",
   "errRequestFailed": "Не удалось выполнить запрос (код {code}).",
-  "@errRequestFailed": {"placeholders": {"code": {"type": "int"}}},
-
+  "@errRequestFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
   "loginTitle": "Вход",
   "loginIntro": "Войдите, чтобы комментировать и пользоваться профилем.",
   "emailInvalid": "Введите корректный email",
@@ -71,7 +71,6 @@
   "privacyPolicy": "Политика конфиденциальности",
   "materialsRules": "Правила использования материалов",
   "registerButton": "Зарегистрироваться",
-
   "searchTitle": "Поиск",
   "searchHint": "Поиск новостей...",
   "searchPopular": "Популярные запросы",
@@ -80,7 +79,6 @@
   "searchResults": "Результаты",
   "searchMinChars": "Введите минимум 2 символа",
   "searchNothingFound": "Ничего не найдено",
-
   "saveToNotes": "Сохранить в заметки",
   "toNotes": "В заметки",
   "noFolder": "Без папки",
@@ -100,8 +98,13 @@
   "removeFromNotes": "Убрать из заметок",
   "folderEmpty": "В этой папке пока пусто",
   "notesCount": "{count, plural, one{{count} заметка} few{{count} заметки} many{{count} заметок} other{{count} заметки}}",
-  "@notesCount": {"placeholders": {"count": {"type": "int"}}},
-
+  "@notesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsTitle": "Настройки",
   "settingTextSize": "Размер текста в новостях",
   "settingFont": "Шрифт",
@@ -120,16 +123,20 @@
   "pushEnableFailed": "Не удалось включить уведомления. Попробуйте ещё раз.",
   "clearCache": "Очистить кэш приложения",
   "cacheSizeMb": "~{size} МБ",
-  "@cacheSizeMb": {"placeholders": {"size": {"type": "int"}}},
+  "@cacheSizeMb": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "cacheCleared": "Кэш очищен",
-
   "topicMain": "Главное",
   "topicCountry": "В стране",
   "topicRegion": "В регионе",
   "topicPeople": "Люди",
   "topicSociety": "Общество",
   "topicSpecial": "Спецпроекты",
-
   "moreTitle": "Ещё",
   "appSettings": "Настройки приложения",
   "editProfile": "Редактировать профиль",
@@ -144,29 +151,46 @@
   "rateUp": "вырос",
   "rateDown": "снизился",
   "ratesTitle": "Курсы Нацбанка РК на {date}",
-  "@ratesTitle": {"placeholders": {"date": {"type": "String"}}},
+  "@ratesTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "versionLine": "{site} · версия {version}",
-  "@versionLine": {"placeholders": {"site": {"type": "String"}, "version": {"type": "String"}}},
+  "@versionLine": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAccountQuestion": "Удалить аккаунт?",
   "deleteAccountWarning": "Профиль, аватар и доступ по этому email будут удалены без возможности восстановления. Комментарии останутся как от «Удалённого пользователя».",
   "enterPasswordToConfirm": "Введите пароль для подтверждения",
   "deleteAccountFailed": "Не удалось удалить аккаунт",
   "accountDeleted": "Аккаунт удалён",
-
   "blockedEmpty": "Вы никого не блокировали.\nЗаблокировать автора можно в меню «⋮» у его комментария.",
   "userFallback": "Пользователь",
   "userUnblocked": "{name} разблокирован",
-  "@userUnblocked": {"placeholders": {"name": {"type": "String"}}},
+  "@userUnblocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "unblock": "Разблокировать",
-
   "profileSaved": "Профиль сохранён",
   "nameOrSurnameRequired": "Укажите имя или фамилию",
-
   "reportReasonAbuse": "Оскорбления или травля",
   "reportReasonSpam": "Спам или реклама",
   "reportReasonFalse": "Недостоверная информация",
   "reportReasonOther": "Другое",
-
   "commentSentForReview": "Комментарий отправлен — он появится после проверки редакцией",
   "commentSendFailed": "Не удалось отправить комментарий",
   "loginToRate": "Войдите, чтобы оценивать комментарии",
@@ -180,14 +204,26 @@
   "reportSent": "Жалоба отправлена, редакция рассмотрит её в течение 24 часов",
   "reportSendFailed": "Комментарий скрыт, но жалобу отправить не удалось. Попробуйте позже или напишите в «Обратную связь».",
   "blockUserQuestion": "Заблокировать {name}?",
-  "@blockUserQuestion": {"placeholders": {"name": {"type": "String"}}},
+  "@blockUserQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "blockUserExplain": "Вы больше не увидите комментарии этого пользователя. Редакция получит уведомление и проверит его комментарии. Разблокировать можно в «Ещё» → «Заблокированные пользователи».",
   "block": "Заблокировать",
   "userBlocked": "Пользователь заблокирован",
   "comments": "Комментарии",
   "loginToLeaveComment": "Чтобы оставить комментарий, войдите в аккаунт.",
   "replyTo": "Ответ для {name}",
-  "@replyTo": {"placeholders": {"name": {"type": "String"}}},
+  "@replyTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "cancelReply": "Отменить ответ",
   "yourComment": "Ваш комментарий…",
   "yourReply": "Ваш ответ…",
@@ -204,27 +240,48 @@
   "reportComment": "Пожаловаться на комментарий",
   "reportDetailsLabel": "Комментарий (необязательно)",
   "reportExplain": "Комментарий будет скрыт у вас. Редакция рассмотрит жалобу в течение 24 часов.",
-
   "categoriesTitle": "Рубрики",
   "categoriesEmpty": "Рубрики пока пусты",
   "materialsCount": "{count, plural, one{{count} материал} few{{count} материала} many{{count} материалов} other{{count} материала}}",
-  "@materialsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@materialsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "categoryEmpty": "В этой рубрике пока нет материалов",
   "documentLoadFailed": "Не удалось загрузить документ.",
-
   "textSize": "Размер текста",
   "readingMinutes": "~{min} мин",
-  "@readingMinutes": {"placeholders": {"min": {"type": "int"}}},
+  "@readingMinutes": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "viewsCount": "{count, plural, one{{count} просмотр} few{{count} просмотра} many{{count} просмотров} other{{count} просмотра}}",
-  "@viewsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@viewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "viewsShort": "{count} просм.",
-  "@viewsShort": {"placeholders": {"count": {"type": "int"}}},
+  "@viewsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "readAlso": "Читайте также",
   "share": "Поделиться",
   "removeFromBookmarks": "Убрать из закладок",
   "addToBookmarks": "В закладки",
   "badgeNew": "Новое",
-
   "consentRequired": "Нужно согласие на обработку данных.",
   "messageSent": "Сообщение отправлено",
   "writeToUs": "Напишите нам",
@@ -235,19 +292,22 @@
   "messageRequired": "Напишите сообщение",
   "consentText": "Я подтверждаю согласие на обработку данных и принимаю ",
   "rulesLink": "правила",
-
   "editorsChoice": "Выбор редакции",
   "offlineBanner": "Нет сети — показаны сохранённые новости. Потяните вниз, чтобы обновить.",
   "topToday": "Главное сегодня",
   "topNews": "Главное",
   "latestNews": "Последние новости",
   "noMaterials": "Пока нет материалов",
-
   "notificationsTitle": "Уведомления",
   "notificationsIntro": "Выберите рубрики, по которым хотите получать push-уведомления.",
   "notificationsEnabled": "Уведомления включены",
   "notificationsDeniedIos": "Уведомления запрещены. Разрешите их в Настройках iPhone → Chrysotile News.",
   "notificationsNoApns": "Не удалось подключиться к серверу уведомлений Apple. Проверьте интернет и попробуйте ещё раз.",
   "notificationsUnavailable": "Уведомления сейчас недоступны.",
-  "enableNotifications": "Включить уведомления"
+  "enableNotifications": "Включить уведомления",
+  "signInWithApple": "Войти через Apple",
+  "signInWithGoogle": "Войти через Google",
+  "orWithEmail": "или по почте",
+  "socialLoginFailed": "Не удалось войти. Попробуйте ещё раз или войдите по почте.",
+  "deleteAccountWarningSocial": "Профиль и аватар будут удалены без возможности восстановления, вход через Apple или Google для этого приложения будет отключён. Комментарии останутся как от «Удалённого пользователя»."
 }

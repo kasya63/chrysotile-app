@@ -1,6 +1,5 @@
 {
   "@@locale": "kk",
-
   "cancel": "Бас тарту",
   "save": "Сақтау",
   "delete": "Жою",
@@ -19,18 +18,14 @@
   "dateFallback": "Күні",
   "loadFailed": "Деректерді жүктеу мүмкін болмады",
   "comingSoon": "Бұл бөлім жақында қосылады.",
-
   "navHome": "Басты бет",
   "navBookmarks": "Сақталған",
   "navMore": "Тағы",
-
   "textSizeSmall": "Кіші",
   "textSizeMedium": "Орташа",
   "textSizeLarge": "Үлкен",
-
   "pushChannelName": "Жаңалықтар",
   "pushChannelDescription": "Жаңа жарияланымдар туралы хабарламалар",
-
   "errGeneric": "Бірдеңе дұрыс болмады. Қайталап көріңіз.",
   "errBadCredentials": "Email немесе құпиясөз қате.",
   "errLoginLocked": "Сәтсіз әрекеттерге байланысты кіру уақытша шектелді. Бірнеше минуттан кейін қайталап көріңіз.",
@@ -41,7 +36,6 @@
   "errTooManyRequests": "Сұраулар тым көп. Бірнеше минуттан кейін қайталап көріңіз.",
   "errServerUnavailable": "Сервер уақытша қолжетімсіз. Кейінірек қайталап көріңіз.",
   "errRequestFailed": "Сұрауды орындау мүмкін болмады (код {code}).",
-
   "loginTitle": "Кіру",
   "loginIntro": "Пікір қалдыру және профильді пайдалану үшін кіріңіз.",
   "emailInvalid": "Дұрыс email енгізіңіз",
@@ -70,7 +64,6 @@
   "privacyPolicy": "Құпиялылық саясаты",
   "materialsRules": "Материалдарды пайдалану ережелері",
   "registerButton": "Тіркелу",
-
   "searchTitle": "Іздеу",
   "searchHint": "Жаңалықтарды іздеу...",
   "searchPopular": "Танымал сұраулар",
@@ -79,7 +72,6 @@
   "searchResults": "Нәтижелер",
   "searchMinChars": "Кемінде 2 таңба енгізіңіз",
   "searchNothingFound": "Ештеңе табылмады",
-
   "saveToNotes": "Жазбаларға сақтау",
   "toNotes": "Жазбаларға",
   "noFolder": "Папкасыз",
@@ -99,7 +91,6 @@
   "removeFromNotes": "Жазбалардан алып тастау",
   "folderEmpty": "Бұл папка әзірге бос",
   "notesCount": "{count, plural, other{{count} жазба}}",
-
   "settingsTitle": "Баптаулар",
   "settingTextSize": "Жаңалықтардағы мәтін өлшемі",
   "settingFont": "Қаріп",
@@ -119,14 +110,12 @@
   "clearCache": "Қосымша кэшін тазалау",
   "cacheSizeMb": "~{size} МБ",
   "cacheCleared": "Кэш тазаланды",
-
   "topicMain": "Басты",
   "topicCountry": "Елде",
   "topicRegion": "Өңірде",
   "topicPeople": "Адамдар",
   "topicSociety": "Қоғам",
   "topicSpecial": "Арнайы жобалар",
-
   "moreTitle": "Тағы",
   "appSettings": "Қосымша баптаулары",
   "editProfile": "Профильді өңдеу",
@@ -147,20 +136,16 @@
   "enterPasswordToConfirm": "Растау үшін құпиясөзді енгізіңіз",
   "deleteAccountFailed": "Аккаунтты жою мүмкін болмады",
   "accountDeleted": "Аккаунт жойылды",
-
   "blockedEmpty": "Сіз ешкімді бұғаттамадыңыз.\nАвторды оның пікіріндегі «⋮» мәзірі арқылы бұғаттауға болады.",
   "userFallback": "Пайдаланушы",
   "userUnblocked": "{name} бұғаттан шығарылды",
   "unblock": "Бұғаттан шығару",
-
   "profileSaved": "Профиль сақталды",
   "nameOrSurnameRequired": "Атыңызды немесе тегіңізді жазыңыз",
-
   "reportReasonAbuse": "Қорлау немесе қудалау",
   "reportReasonSpam": "Спам немесе жарнама",
   "reportReasonFalse": "Жалған ақпарат",
   "reportReasonOther": "Басқа",
-
   "commentSentForReview": "Пікір жіберілді — редакция тексергеннен кейін пайда болады",
   "commentSendFailed": "Пікірді жіберу мүмкін болмады",
   "loginToRate": "Пікірлерді бағалау үшін кіріңіз",
@@ -196,13 +181,11 @@
   "reportComment": "Пікірге шағымдану",
   "reportDetailsLabel": "Түсініктеме (міндетті емес)",
   "reportExplain": "Пікір сізден жасырылады. Редакция шағымды 24 сағат ішінде қарайды.",
-
   "categoriesTitle": "Айдарлар",
   "categoriesEmpty": "Айдарлар әзірге бос",
   "materialsCount": "{count, plural, other{{count} материал}}",
   "categoryEmpty": "Бұл айдарда әзірге материал жоқ",
   "documentLoadFailed": "Құжатты жүктеу мүмкін болмады.",
-
   "textSize": "Мәтін өлшемі",
   "readingMinutes": "~{min} мин",
   "viewsCount": "{count, plural, other{{count} қаралым}}",
@@ -212,7 +195,6 @@
   "removeFromBookmarks": "Бетбелгілерден алып тастау",
   "addToBookmarks": "Бетбелгіге қосу",
   "badgeNew": "Жаңа",
-
   "consentRequired": "Деректерді өңдеуге келісім қажет.",
   "messageSent": "Хабарлама жіберілді",
   "writeToUs": "Бізге жазыңыз",
@@ -223,19 +205,22 @@
   "messageRequired": "Хабарлама жазыңыз",
   "consentText": "Деректерді өңдеуге келісемін және мынаны қабылдаймын: ",
   "rulesLink": "ережелер",
-
   "editorsChoice": "Редакция таңдауы",
   "offlineBanner": "Желі жоқ — сақталған жаңалықтар көрсетілді. Жаңарту үшін төмен тартыңыз.",
   "topToday": "Бүгінгі басты жаңалықтар",
   "topNews": "Басты",
   "latestNews": "Соңғы жаңалықтар",
   "noMaterials": "Әзірге материал жоқ",
-
   "notificationsTitle": "Хабарламалар",
   "notificationsIntro": "Push-хабарлама алғыңыз келетін айдарларды таңдаңыз.",
   "notificationsEnabled": "Хабарламалар қосылды",
   "notificationsDeniedIos": "Хабарламаларға тыйым салынған. iPhone Баптаулары → Chrysotile News бөлімінде рұқсат етіңіз.",
   "notificationsNoApns": "Apple хабарлама серверіне қосылу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.",
   "notificationsUnavailable": "Хабарламалар қазір қолжетімсіз.",
-  "enableNotifications": "Хабарламаларды қосу"
+  "enableNotifications": "Хабарламаларды қосу",
+  "signInWithApple": "Apple арқылы кіру",
+  "signInWithGoogle": "Google арқылы кіру",
+  "orWithEmail": "немесе email арқылы",
+  "socialLoginFailed": "Кіру мүмкін болмады. Қайталап көріңіз немесе email арқылы кіріңіз.",
+  "deleteAccountWarningSocial": "Профиль мен аватар қалпына келтіру мүмкіндігінсіз жойылады, осы қосымша үшін Apple немесе Google арқылы кіру өшіріледі. Пікірлер «Жойылған пайдаланушы» атынан қалады."
 }

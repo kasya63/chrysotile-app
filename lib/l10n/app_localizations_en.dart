@@ -724,4 +724,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enableNotifications => 'Turn on notifications';
+
+  @override
+  String get signInWithApple => 'Sign in with Apple';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get orWithEmail => 'or with email';
+
+  @override
+  String get socialLoginFailed =>
+      'Couldn\'t sign in. Try again or use your email.';
+
+  @override
+  String get deleteAccountWarningSocial =>
+      'Your profile and avatar will be deleted permanently, and Apple or Google sign-in for this app will be turned off. Your comments will remain as posted by a “Deleted user”.';
 }

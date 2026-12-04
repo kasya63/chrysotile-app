@@ -495,6 +495,9 @@ Future<void> _confirmAndDeleteAccount(
   WidgetRef ref,
 ) async {
   final passwordController = TextEditingController();
+  // Apple/Google accounts have no password: the dialog only asks to confirm.
+  final hasPassword =
+      ref.read(authControllerProvider).valueOrNull?.hasPassword ?? true;
   var obscure = true;
   var submitting = false;
 
@@ -509,9 +512,13 @@ Future<void> _confirmAndDeleteAccount(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l10n.deleteAccountWarning),
-                const SizedBox(height: 16),
-                TextField(
+                Text(
+                  hasPassword
+                      ? context.l10n.deleteAccountWarning
+                      : context.l10n.deleteAccountWarningSocial,
+                ),
+                if (hasPassword) const SizedBox(height: 16),
+                if (hasPassword) TextField(
                   controller: passwordController,
                   obscureText: obscure,
                   enabled: !submitting,
@@ -540,7 +547,7 @@ Future<void> _confirmAndDeleteAccount(
                     ? null
                     : () async {
                         final password = passwordController.text;
-                        if (password.isEmpty) {
+                        if (hasPassword && password.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(

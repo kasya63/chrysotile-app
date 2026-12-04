@@ -722,4 +722,21 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get enableNotifications => 'Хабарламаларды қосу';
+
+  @override
+  String get signInWithApple => 'Apple арқылы кіру';
+
+  @override
+  String get signInWithGoogle => 'Google арқылы кіру';
+
+  @override
+  String get orWithEmail => 'немесе email арқылы';
+
+  @override
+  String get socialLoginFailed =>
+      'Кіру мүмкін болмады. Қайталап көріңіз немесе email арқылы кіріңіз.';
+
+  @override
+  String get deleteAccountWarningSocial =>
+      'Профиль мен аватар қалпына келтіру мүмкіндігінсіз жойылады, осы қосымша үшін Apple немесе Google арқылы кіру өшіріледі. Пікірлер «Жойылған пайдаланушы» атынан қалады.';
 }
