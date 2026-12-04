@@ -742,4 +742,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get navVideo => 'Бейне';
+
+  @override
+  String get videoTitle => 'Бейне';
+
+  @override
+  String get videoLoadFailed => 'Бейнені жүктеу мүмкін болмады.';
+
+  @override
+  String get videoEmpty => 'Әзірге бейне жоқ.';
 }

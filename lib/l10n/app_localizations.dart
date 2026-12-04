@@ -1443,6 +1443,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Видео'**
   String get navVideo;
+
+  /// No description provided for @videoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видео'**
+  String get videoTitle;
+
+  /// No description provided for @videoLoadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить видео.'**
+  String get videoLoadFailed;
+
+  /// No description provided for @videoEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет видео.'**
+  String get videoEmpty;
 }
 
 class _AppLocalizationsDelegate

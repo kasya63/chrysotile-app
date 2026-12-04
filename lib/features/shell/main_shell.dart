@@ -1,4 +1,3 @@
-import 'package:chrysotile_app/core/config/app_config.dart';
 import 'package:chrysotile_app/features/bookmarks/bookmarks_screen.dart';
 import 'package:chrysotile_app/features/video/video_screen.dart';
 import 'package:chrysotile_app/features/feed/home_screen.dart';
@@ -18,7 +17,7 @@ class _MainShellState extends State<MainShell> {
 
   static const _tabs = [
     HomeScreen(),
-    if (AppConfig.videoTest) VideoScreen(),
+    VideoScreen(),
     BookmarksScreen(),
     MoreScreen(),
   ];

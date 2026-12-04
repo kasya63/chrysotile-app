@@ -752,4 +752,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get navVideo => 'Видео';
+
+  @override
+  String get videoTitle => 'Видео';
+
+  @override
+  String get videoLoadFailed => 'Не удалось загрузить видео.';
+
+  @override
+  String get videoEmpty => 'Пока нет видео.';
 }

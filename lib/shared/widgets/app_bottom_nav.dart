@@ -1,13 +1,11 @@
-import 'package:chrysotile_app/core/config/app_config.dart';
 import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-/// Tabs in the order of MainShell; «Видео» only in the video test build.
+/// Tabs in the order of MainShell.
 List<(IconData, IconData, String)> _items(AppLocalizations l) => [
       (Icons.home_outlined, Icons.home_rounded, l.navHome),
-      if (AppConfig.videoTest)
-        (Icons.smart_display_outlined, Icons.smart_display, l.navVideo),
+      (Icons.smart_display_outlined, Icons.smart_display, l.navVideo),
       (Icons.bookmark_border_rounded, Icons.bookmark_rounded, l.navBookmarks),
       (Icons.grid_view_outlined, Icons.grid_view_rounded, l.navMore),
     ];

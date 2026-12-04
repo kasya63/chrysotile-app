@@ -744,4 +744,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navVideo => 'Video';
+
+  @override
+  String get videoTitle => 'Video';
+
+  @override
+  String get videoLoadFailed => 'Couldn\'t load videos.';
+
+  @override
+  String get videoEmpty => 'No videos yet.';
 }

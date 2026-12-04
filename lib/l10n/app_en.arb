@@ -223,5 +223,8 @@
   "orWithEmail": "or with email",
   "socialLoginFailed": "Couldn't sign in. Try again or use your email.",
   "deleteAccountWarningSocial": "Your profile and avatar will be deleted permanently, and Apple or Google sign-in for this app will be turned off. Your comments will remain as posted by a “Deleted user”.",
-  "navVideo": "Video"
+  "navVideo": "Video",
+  "videoTitle": "Video",
+  "videoLoadFailed": "Couldn't load videos.",
+  "videoEmpty": "No videos yet."
 }

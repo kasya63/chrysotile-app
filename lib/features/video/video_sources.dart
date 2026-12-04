@@ -2,35 +2,21 @@ import 'package:chrysotile_app/core/config/app_config.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Where a clip plays from — the two options compared in the test build.
-enum VideoSource {
-  /// A: Shorts of the newspaper's YouTube channel, YouTube player.
-  youtube,
-
-  /// B: our own MP4 files, native player.
-  files,
-}
-
+/// One vertical clip (YouTube Short) of the newspaper's channel.
 class VideoClip {
   const VideoClip({
     required this.title,
     required this.date,
-    this.youtubeId,
-    this.fileUrl,
+    required this.youtubeId,
     this.posterUrl,
     this.shareUrl,
-    this.instagramUrl,
-    this.articleId,
   });
 
   final String title;
   final String date;
-  final String? youtubeId;
-  final String? fileUrl;
+  final String youtubeId;
   final String? posterUrl;
   final String? shareUrl;
-  final String? instagramUrl;
-  final int? articleId;
 }
 
 final _dio = Dio(
@@ -40,8 +26,7 @@ final _dio = Dio(
   ),
 );
 
-/// Variant A. The channel's public RSS feed: no API key, no quota.
-/// In the real build the server would cache this list.
+/// The channel's public RSS feed: no API key, no quota.
 Future<List<VideoClip>> fetchShorts() async {
   final response = await _dio.get<String>(
     'https://www.youtube.com/feeds/videos.xml',
@@ -92,36 +77,7 @@ List<VideoClip> parseShortsFeed(String xml) {
   return clips;
 }
 
-/// Variant B. A JSON list of our own files:
-/// `[{"url": "...mp4", "title": "...", "poster": "...", "date": "...",
-///   "instagram": "...", "article_id": 123}]`.
-Future<List<VideoClip>> fetchFiles() async {
-  if (AppConfig.videoFilesListUrl.isEmpty) {
-    return const [];
-  }
-  final response = await _dio.get<List<dynamic>>(AppConfig.videoFilesListUrl);
-  return [
-    for (final item in response.data ?? const [])
-      if (item is Map && (item['url'] as String? ?? '').isNotEmpty)
-        VideoClip(
-          title: item['title'] as String? ?? '',
-          date: item['date'] as String? ?? '',
-          fileUrl: item['url'] as String,
-          posterUrl: item['poster'] as String?,
-          shareUrl: item['share'] as String? ?? item['instagram'] as String?,
-          instagramUrl: item['instagram'] as String?,
-          articleId: item['article_id'] as int?,
-        ),
-  ];
-}
-
-final videoSourceProvider = StateProvider<VideoSource>(
-  (ref) => VideoSource.youtube,
-);
-
-final videoClipsProvider = FutureProvider.family<List<VideoClip>, VideoSource>(
-  (ref, source) => source == VideoSource.youtube ? fetchShorts() : fetchFiles(),
-);
+final shortsProvider = FutureProvider<List<VideoClip>>((ref) => fetchShorts());
 
 String _date(String iso) {
   final d = DateTime.tryParse(iso);
