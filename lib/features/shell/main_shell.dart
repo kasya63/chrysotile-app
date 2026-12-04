@@ -1,4 +1,5 @@
 import 'package:chrysotile_app/features/bookmarks/bookmarks_screen.dart';
+import 'package:chrysotile_app/features/video/video_screen.dart';
 import 'package:chrysotile_app/features/feed/home_screen.dart';
 import 'package:chrysotile_app/features/profile/more_screen.dart';
 import 'package:chrysotile_app/shared/widgets/app_bottom_nav.dart';
@@ -16,6 +17,7 @@ class _MainShellState extends State<MainShell> {
 
   static const _tabs = [
     HomeScreen(),
+    VideoScreen(),
     BookmarksScreen(),
     MoreScreen(),
   ];

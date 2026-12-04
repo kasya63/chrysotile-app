@@ -6,6 +6,9 @@ class AppConfig {
     defaultValue: 'https://chrysotile.kz/wp-json/chrysotile/v1',
   );
   static const siteName = 'Хризотил КМ';
+
+  /// Newspaper's YouTube channel: its Shorts fill the «Видео» tab.
+  static const youtubeChannelId = 'UCAkrsp_48W7tEdthJgzu9aA';
   static const siteUrl = 'https://chrysotile.kz';
   static const privacyPolicyUrl = 'https://chrysotile.kz/privacy-policy/';
   static const termsUrl = 'https://chrysotile.kz/terms/';

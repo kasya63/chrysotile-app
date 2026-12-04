@@ -749,4 +749,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get deleteAccountWarningSocial =>
       'Профиль и аватар будут удалены без возможности восстановления, вход через Apple или Google для этого приложения будет отключён. Комментарии останутся как от «Удалённого пользователя».';
+
+  @override
+  String get navVideo => 'Видео';
+
+  @override
+  String get videoTitle => 'Видео';
+
+  @override
+  String get videoLoadFailed => 'Не удалось загрузить видео.';
+
+  @override
+  String get videoEmpty => 'Пока нет видео.';
 }
