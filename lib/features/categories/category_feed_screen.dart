@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/features/bookmarks/bookmark_save.dart';
 import 'package:chrysotile_app/features/feed/article_screen.dart';
@@ -115,7 +116,7 @@ class _CategoryFeedScreenState extends ConsumerState<CategoryFeedScreen> {
 
     final feed = _feed;
     if (feed == null || feed.items.isEmpty) {
-      return const Center(child: Text('В этой рубрике пока нет материалов'));
+      return Center(child: Text(context.l10n.categoryEmpty));
     }
 
     Widget card(PostCard post) => NewsListCard(

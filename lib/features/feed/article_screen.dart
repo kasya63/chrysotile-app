@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/config/app_config.dart';
@@ -68,14 +69,14 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
-                'Размер текста',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                context.l10n.textSize,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
             ),
-            for (final entry in TextScaleStore.labels.entries)
+            for (final entry in TextScaleStore.labels(context.l10n).entries)
               ListTile(
                 minTileHeight: 52,
                 title: Text(
@@ -97,9 +98,9 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
                 minimumSize: const Size.fromHeight(48),
               ),
               onPressed: () => Navigator.of(sheetContext).pop(),
-              child: const Text(
-                'Отмена',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              child: Text(
+                context.l10n.cancel,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -207,7 +208,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
               ],
               const SizedBox(height: 12),
               Text(
-                '${article.dateDisplay} · ~${article.readingMin} мин · ${article.views} просмотров',
+                '${article.dateDisplay} · ${context.l10n.readingMinutes(article.readingMin)} · ${context.l10n.viewsCount(article.views)}',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontSize: 15,
                       color: isDark
@@ -267,7 +268,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
               if (related.isNotEmpty) ...[
                 const SizedBox(height: 32),
                 Text(
-                  'Читайте также',
+                  context.l10n.readAlso,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
@@ -391,7 +392,7 @@ class _ActionBar extends StatelessWidget {
         Expanded(
           child: Center(
             child: action(
-              tooltip: 'Поделиться',
+              tooltip: context.l10n.share,
               onTap: onShare,
               icon: const Icon(Icons.ios_share, size: 24),
             ),
@@ -400,7 +401,7 @@ class _ActionBar extends StatelessWidget {
         Expanded(
           child: Center(
             child: action(
-              tooltip: bookmarked ? 'Убрать из закладок' : 'В закладки',
+              tooltip: bookmarked ? context.l10n.removeFromBookmarks : context.l10n.addToBookmarks,
               onTap: onBookmark,
               icon: Icon(
                 bookmarked ? Icons.bookmark : Icons.bookmark_border,
@@ -412,7 +413,7 @@ class _ActionBar extends StatelessWidget {
         Expanded(
           child: Center(
             child: action(
-              tooltip: 'Размер текста',
+              tooltip: context.l10n.textSize,
               onTap: onTextSize,
               icon: Text(
                 'Aa',
@@ -430,7 +431,7 @@ class _ActionBar extends StatelessWidget {
             // Without a count (offline, still loading) — just the icon.
             child: commentCount == null
                 ? action(
-                    tooltip: 'Комментарии',
+                    tooltip: context.l10n.comments,
                     onTap: onComments,
                     icon: const Icon(Icons.chat_bubble_outline, size: 23),
                   )

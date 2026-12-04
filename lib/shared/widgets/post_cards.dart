@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
@@ -128,7 +129,7 @@ class _CategoryBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final category =
-        post.categories.isNotEmpty ? post.categories.first.name : 'Новости';
+        post.categories.isNotEmpty ? post.categories.first.name : context.l10n.news;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -171,7 +172,7 @@ class _MetaRow extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(
           child: Text(
-            post.dateDisplay.isNotEmpty ? post.dateDisplay : 'Дата',
+            post.dateDisplay.isNotEmpty ? post.dateDisplay : context.l10n.dateFallback,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style.copyWith(color: metaColor),
@@ -201,7 +202,7 @@ class _BookmarkButton extends StatelessWidget {
     return IconButton(
       onPressed: onTap,
       visualDensity: VisualDensity.compact,
-      tooltip: filled ? 'Убрать из заметок' : 'Сохранить',
+      tooltip: filled ? context.l10n.removeFromNotes : context.l10n.save,
       icon: Icon(
         filled ? Icons.bookmark : Icons.bookmark_border,
         size: 26,
@@ -271,9 +272,9 @@ class HeroTodayCard extends StatelessWidget {
                     color: AppColors.blue.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
-                    'Новое',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.badgeNew,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -290,7 +291,7 @@ class HeroTodayCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      post.title.isNotEmpty ? post.title : 'Новость',
+                      post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -302,7 +303,7 @@ class HeroTodayCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${post.dateDisplay}  ·  ${post.views} просм.',
+                      '${post.dateDisplay}  ·  ${context.l10n.viewsShort(post.views)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -391,7 +392,7 @@ class BigNewsCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
-                          post.title.isNotEmpty ? post.title : 'Новость',
+                          post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
                           maxLines: height == null ? 5 : 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -491,7 +492,7 @@ class _GridCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            post.title.isNotEmpty ? post.title : 'Новость',
+            post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
             maxLines: 5,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -584,7 +585,7 @@ class NewsCarousel extends StatelessWidget {
                         const SizedBox(height: 8),
                         Expanded(
                           child: Text(
-                            post.title.isNotEmpty ? post.title : 'Новость',
+                            post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -703,7 +704,7 @@ class NewsListCard extends StatelessWidget {
                                   child: Text(
                                     post.title.isNotEmpty
                                         ? post.title
-                                        : 'Новость',
+                                        : context.l10n.newsItemFallback,
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
                                     style: titleStyle,
@@ -732,7 +733,7 @@ class NewsListCard extends StatelessWidget {
                               Text(
                                 post.title.isNotEmpty
                                     ? post.title
-                                    : 'Новость',
+                                    : context.l10n.newsItemFallback,
                                 maxLines: 4,
                                 overflow: TextOverflow.ellipsis,
                                 style: titleStyle,

@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/models/auth_models.dart';
 import 'package:chrysotile_app/core/storage/moderation_store.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
@@ -10,6 +11,18 @@ const reportReasons = [
   'Недостоверная информация',
   'Другое',
 ];
+
+/// Reasons go to the editors in Russian; the dialog shows them in the
+/// interface language.
+String reportReasonLabel(AppLocalizations l, String reason) {
+  return switch (reportReasons.indexOf(reason)) {
+    0 => l.reportReasonAbuse,
+    1 => l.reportReasonSpam,
+    2 => l.reportReasonFalse,
+    3 => l.reportReasonOther,
+    _ => reason,
+  };
+}
 
 final moderationStoreProvider = Provider<ModerationStore>((ref) {
   return ModerationStore();

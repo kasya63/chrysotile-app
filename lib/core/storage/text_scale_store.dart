@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TextScaleStore {
@@ -9,11 +10,11 @@ class TextScaleStore {
 
   static const levels = [normal, larger, largest];
 
-  static final labels = {
-    normal: 'Маленький',
-    larger: 'Средний',
-    largest: 'Большой',
-  };
+  static Map<double, String> labels(AppLocalizations l) => {
+        normal: l.textSizeSmall,
+        larger: l.textSizeMedium,
+        largest: l.textSizeLarge,
+      };
 
   Future<double> load() async {
     final prefs = await SharedPreferences.getInstance();

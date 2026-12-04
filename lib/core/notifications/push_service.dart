@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -76,10 +77,10 @@ class PushService {
     final androidPlugin = _local.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     await androidPlugin?.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         'chrysotile_news',
-        'Новости',
-        description: 'Уведомления о новых публикациях',
+        L10n.current.pushChannelName,
+        description: L10n.current.pushChannelDescription,
         importance: Importance.high,
       ),
     );
@@ -336,11 +337,11 @@ class PushService {
       message.hashCode,
       title,
       body,
-      const NotificationDetails(
+      NotificationDetails(
         android: AndroidNotificationDetails(
           'chrysotile_news',
-          'Новости',
-          channelDescription: 'Уведомления о новых публикациях',
+          L10n.current.pushChannelName,
+          channelDescription: L10n.current.pushChannelDescription,
           importance: Importance.high,
           priority: Priority.high,
         ),

@@ -24,7 +24,7 @@
     </LinearLayout>
     <TextView android:id="@+id/empty"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Новости появятся, когда будет интернет."
+        android:text="@string/news_widget_empty"
         android:textColor="@color/widget_soft" android:textSize="13sp"
         android:visibility="gone" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="1dp"

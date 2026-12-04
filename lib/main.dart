@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/notifications/push_service.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
@@ -8,6 +9,7 @@ import 'package:chrysotile_app/features/feed/article_screen.dart';
 import 'package:chrysotile_app/features/feed/feed_providers.dart';
 import 'package:chrysotile_app/features/shell/main_shell.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -62,6 +64,7 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
     // Starts keeping bookmarked articles available offline.
     ref.watch(offlineSyncProvider);
     final textScale = ref.watch(textScaleProvider);
+    final locale = ref.watch(appLocaleProvider);
 
     return MaterialApp(
       navigatorKey: navigatorKey,
@@ -70,7 +73,18 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
       themeMode: appearance.themeMode,
       theme: AppTheme.light(font: appearance.font),
       darkTheme: AppTheme.dark(font: appearance.font),
+      locale: locale,
+      supportedLocales: supportedAppLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      localeResolutionCallback: (device, _) => L10n.resolve(device),
       builder: (context, child) {
+        // Texts outside widgets (API errors, push channel) follow the UI.
+        L10n.update(Localizations.localeOf(context));
         final media = MediaQuery.of(context);
         // Respect iOS "Larger Text" together with the in-app A/A/A choice.
         final system = media.textScaler.scale(1.0);

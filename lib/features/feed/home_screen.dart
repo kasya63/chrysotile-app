@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/bookmarks/bookmark_save.dart';
@@ -121,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       case _BlockKind.carousel:
         return NewsCarousel(
-          title: block.title.isNotEmpty ? block.title : 'Выбор редакции',
+          title: block.title.isNotEmpty ? block.title : context.l10n.editorsChoice,
           posts: block.posts,
           onTap: (post) => openArticle(context, post.id),
         );
@@ -313,11 +314,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               : const Color(0xFF154287),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Нет сети — показаны сохранённые новости. '
-                            'Потяните вниз, чтобы обновить.',
-                            style: TextStyle(
+                            context.l10n.offlineBanner,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -412,7 +412,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: _SectionTitle(
-                            showHero ? 'Главное сегодня' : 'Главное',
+                            showHero ? context.l10n.topToday : context.l10n.topNews,
                           ),
                         ),
                       ),
@@ -428,10 +428,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     ],
-                    const SliverToBoxAdapter(
+                    SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: _SectionTitle('Последние новости'),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _SectionTitle(context.l10n.latestNews),
                       ),
                     ),
                     const SpacedSliverBox(height: 12),
@@ -451,7 +451,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       PrefixedSliverFill(
                         child: Center(
                           child: Text(
-                            'Пока нет материалов',
+                            context.l10n.noMaterials,
                             style: TextStyle(
                               fontSize: 17,
                               color: isDark
