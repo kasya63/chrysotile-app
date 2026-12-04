@@ -12,6 +12,7 @@ import 'package:chrysotile_app/shared/widgets/post_cards.dart';
 import 'package:chrysotile_app/shared/widgets/search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 const _popularQueries = [
   'Житикара',
@@ -172,7 +173,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: SafeArea(
+      body: ReadableWidth(child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -326,7 +327,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -368,7 +369,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     return [
-      ...results.items.map((post) {
+      ...inTwoColumns(context, [...results.items.map((post) {
         final bookmarked = ref.watch(isBookmarkedProvider(post.id));
         return NewsListCard(
           post: post,
@@ -382,7 +383,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             );
           },
         );
-      }),
+      })]),
       if (_loadingMore)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),

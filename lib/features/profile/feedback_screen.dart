@@ -4,6 +4,7 @@ import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class FeedbackScreen extends ConsumerStatefulWidget {
   const FeedbackScreen({super.key});
@@ -79,7 +80,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Обратная связь')),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
@@ -218,7 +219,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

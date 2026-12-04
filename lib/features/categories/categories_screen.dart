@@ -4,6 +4,7 @@ import 'package:chrysotile_app/features/feed/feed_providers.dart';
 import 'package:chrysotile_app/shared/widgets/error_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 /// Fallback list of categories (chips on home cover the main flow).
 class CategoriesScreen extends ConsumerWidget {
@@ -18,7 +19,7 @@ class CategoriesScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Рубрики'),
       ),
-      body: categories.when(
+      body: ReadableWidth(child: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorState(
           message: error.toString(),
@@ -112,7 +113,7 @@ class CategoriesScreen extends ConsumerWidget {
             ),
           );
         },
-      ),
+      )),
     );
   }
 }

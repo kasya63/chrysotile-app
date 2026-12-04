@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 void openArticle(BuildContext context, int id) {
   Navigator.of(context).push(
@@ -131,7 +132,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: post.when(
+      body: ReadableWidth(child: post.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorState(
           message: error.toString(),
@@ -145,7 +146,18 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
               if (article.image.hasUrl)
                 GestureDetector(
                   onTap: () => openImageViewer(context, article.image.url),
-                  child: PostImageFrame.natural(image: article.image),
+                  // iPad: a near-square photo would take the whole screen;
+                  // keep it to half the height, whole and centred.
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: isTwoColumn(context)
+                            ? MediaQuery.sizeOf(context).height * 0.5
+                            : double.infinity,
+                      ),
+                      child: PostImageFrame.natural(image: article.image),
+                    ),
+                  ),
                 ),
               const SizedBox(height: 16),
               if (article.categories.isNotEmpty) ...[
@@ -262,6 +274,13 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
                       ),
                 ),
                 const SizedBox(height: 12),
+                // iPad: the related stories as photo cards in one row.
+                if (isTwoColumn(context))
+                  NewsPairRow(
+                    posts: related,
+                    onTap: (item) => openArticle(context, item.id),
+                  )
+                else
                 ...related.map(
                   (item) {
                     final relatedBookmarked =
@@ -285,7 +304,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

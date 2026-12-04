@@ -260,7 +260,10 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
         ),
         const SizedBox(height: 12),
         if (!loggedIn)
-          Card(
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+            margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -284,7 +287,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
                 ],
               ),
             ),
-          )
+          ))
         else ...[
           if (_replyTo != null)
             Padding(

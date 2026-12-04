@@ -6,6 +6,7 @@ import 'package:chrysotile_app/shared/widgets/error_state.dart';
 import 'package:chrysotile_app/shared/widgets/post_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class CategoryFeedScreen extends ConsumerStatefulWidget {
   const CategoryFeedScreen({
@@ -117,33 +118,46 @@ class _CategoryFeedScreenState extends ConsumerState<CategoryFeedScreen> {
       return const Center(child: Text('В этой рубрике пока нет материалов'));
     }
 
+    Widget card(PostCard post) => NewsListCard(
+          post: post,
+          bookmarked: ref.watch(isBookmarkedProvider(post.id)),
+          onTap: () => openArticle(context, post.id),
+          onBookmarkTap: () {
+            handleBookmarkTap(
+              context: context,
+              ref: ref,
+              post: post,
+            );
+          },
+        );
+
+    // Tablets: two cards per row.
+    final perRow = isTwoColumn(context) ? 2 : 1;
+    final rows = (feed.items.length + perRow - 1) ~/ perRow;
+    final more = feed.hasMore || _loadingMore ? 1 : 0;
+
     return RefreshIndicator(
       onRefresh: () => _load(page: 1),
       child: ListView.builder(
         controller: _scrollController,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: feed.items.length + (feed.hasMore || _loadingMore ? 1 : 0),
+        itemCount: rows + more,
         itemBuilder: (context, index) {
-          if (index >= feed.items.length) {
+          if (index >= rows) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(child: CircularProgressIndicator()),
             );
           }
-
-          final post = feed.items[index];
-          final bookmarked = ref.watch(isBookmarkedProvider(post.id));
-          return NewsListCard(
-            post: post,
-            bookmarked: bookmarked,
-            onTap: () => openArticle(context, post.id),
-            onBookmarkTap: () {
-              handleBookmarkTap(
-                context: context,
-                ref: ref,
-                post: post,
-              );
-            },
+          if (perRow == 1) {
+            return card(feed.items[index]);
+          }
+          final first = index * 2;
+          return TwoColumnRow(
+            left: card(feed.items[first]),
+            right: first + 1 < feed.items.length
+                ? card(feed.items[first + 1])
+                : null,
           );
         },
       ),

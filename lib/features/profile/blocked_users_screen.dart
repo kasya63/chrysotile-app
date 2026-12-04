@@ -1,6 +1,7 @@
 import 'package:chrysotile_app/features/feed/moderation_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class BlockedUsersScreen extends ConsumerWidget {
   const BlockedUsersScreen({super.key});
@@ -11,7 +12,7 @@ class BlockedUsersScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Заблокированные пользователи')),
-      body: blocked.isEmpty
+      body: ReadableWidth(child: blocked.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -50,7 +51,7 @@ class BlockedUsersScreen extends ConsumerWidget {
                   ),
                 );
               },
-            ),
+            )),
     );
   }
 }
