@@ -11,7 +11,10 @@ class AppConfig {
   static const videoTest = bool.fromEnvironment('VIDEO_TEST');
 
   /// Variant B of the video test: JSON list of our own MP4 files.
-  static const videoFilesListUrl = String.fromEnvironment('VIDEO_FILES_URL');
+  static const videoFilesListUrl = String.fromEnvironment(
+    'VIDEO_FILES_URL',
+    defaultValue: 'https://chrysotile.kz/video-test/list.json',
+  );
 
   /// Newspaper's YouTube channel (Shorts for variant A).
   static const youtubeChannelId = 'UCAkrsp_48W7tEdthJgzu9aA';

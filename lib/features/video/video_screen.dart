@@ -200,7 +200,9 @@ class _ClipPageState extends State<_ClipPage> {
         // visible and nothing of ours covers it (YouTube API policies).
         params: const YoutubePlayerParams(
           showControls: true,
-          showFullscreenButton: true,
+          // The player already takes the full width; YouTube's own
+          // fullscreen does not fit inside the app's page, so it is off.
+          showFullscreenButton: false,
           strictRelatedVideos: true,
           enableCaption: false,
           interfaceLanguage: 'ru',
