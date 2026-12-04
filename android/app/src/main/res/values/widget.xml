@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="news_widget_description">Свежие новости Житикары и региона</string>
+    <string name="news_widget_empty">Новости появятся, когда будет интернет.</string>
     <color name="widget_bg">#FFFFFF</color>
     <color name="widget_text">#0E1420</color>
     <color name="widget_soft">#5B6478</color>

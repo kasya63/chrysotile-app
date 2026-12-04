@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/bookmarks/bookmark_save.dart';
@@ -11,6 +12,7 @@ import 'package:chrysotile_app/shared/widgets/post_cards.dart';
 import 'package:chrysotile_app/shared/widgets/search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -120,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       case _BlockKind.carousel:
         return NewsCarousel(
-          title: block.title.isNotEmpty ? block.title : 'Выбор редакции',
+          title: block.title.isNotEmpty ? block.title : context.l10n.editorsChoice,
           posts: block.posts,
           onTap: (post) => openArticle(context, post.id),
         );
@@ -133,6 +135,138 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onBookmarkTap: () => _bookmark(listPost),
         );
     }
+  }
+
+  /// Tablets: the same mix as on phones, laid out across the width. The
+  /// feed cycles through four kinds of rows: a lead story with two list
+  /// cards beside it, a strip of small photo cards, a block of list cards in
+  /// two columns, and a row of big cards. The rubric carousel keeps the full
+  /// width after the first two rows.
+  Widget _tabletFeed(
+    BuildContext context,
+    List<_FeedBlock> blocks,
+    bool loadingMore,
+  ) {
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
+    final columns = wide ? 3 : 2;
+    final posts = [
+      for (final block in blocks)
+        if (block.kind != _BlockKind.carousel) ...block.posts,
+    ];
+    final carousels = [
+      for (final block in blocks)
+        if (block.kind == _BlockKind.carousel) _buildBlock(context, block),
+    ];
+
+    Widget big(PostCard post) =>
+        _buildBlock(context, _FeedBlock(_BlockKind.big, [post]));
+    Widget list(PostCard post) =>
+        _buildBlock(context, _FeedBlock(_BlockKind.list, [post]));
+    Widget evenRow(List<Widget> children, int slots) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var k = 0; k < slots; k++) ...[
+              if (k > 0) const SizedBox(width: 16),
+              Expanded(
+                child: k < children.length
+                    ? children[k]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        );
+
+    final rows = <Widget>[];
+    var i = 0;
+    var step = 0;
+    while (i < posts.length) {
+      final left = posts.length - i;
+      if (i >= _mixedLayoutLimit) {
+        // Long scroll: a calm two-column list.
+        rows.add(
+          evenRow([for (final p in posts.skip(i).take(2)) list(p)], 2),
+        );
+        i += 2;
+        continue;
+      }
+      switch (step % 4) {
+        case 0 when left >= (wide ? 4 : 3):
+          // Wide screens fit three list cards beside the lead story.
+          final side = wide ? 3 : 2;
+          final lead = posts[i];
+          rows.add(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Same height as the list column, so both end level.
+                Expanded(
+                  flex: wide ? 3 : 1,
+                  child: BigNewsCard(
+                    post: lead,
+                    // Each list card: its height, 1 pt of border, 12 pt gap.
+                    height: side * (NewsListCard.heightFor(context) + 1) +
+                        (side - 1) * 12,
+                    bookmarked: ref.watch(isBookmarkedProvider(lead.id)),
+                    onTap: () => openArticle(context, lead.id),
+                    onBookmarkTap: () => _bookmark(lead),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  flex: wide ? 2 : 1,
+                  child: Column(
+                    children: [
+                      for (final p in posts.sublist(i + 1, i + 1 + side))
+                        list(p),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+          i += 1 + side;
+        case 1 when left >= columns + 1:
+          rows.add(
+            NewsPairRow(
+              posts: posts.sublist(i, i + columns + 1),
+              onTap: (post) => openArticle(context, post.id),
+            ),
+          );
+          i += columns + 1;
+        case 2 when left >= 4:
+          for (var k = 0; k < 2; k++) {
+            rows.add(
+              evenRow([list(posts[i]), list(posts[i + 1])], 2),
+            );
+            i += 2;
+          }
+        default:
+          final take = left < columns ? left : columns;
+          rows.add(
+            evenRow([for (final p in posts.sublist(i, i + take)) big(p)],
+                columns),
+          );
+          i += take;
+      }
+      step += 1;
+      if (step == 2) {
+        rows.addAll(carousels);
+        carousels.clear();
+      }
+    }
+    rows.addAll(carousels);
+    if (loadingMore) {
+      rows.add(
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      sliver: SliverList(delegate: SliverChildListDelegate(rows)),
+    );
   }
 
   @override
@@ -180,11 +314,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               : const Color(0xFF154287),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Нет сети — показаны сохранённые новости. '
-                            'Потяните вниз, чтобы обновить.',
-                            style: TextStyle(
+                            context.l10n.offlineBanner,
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -279,7 +412,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: _SectionTitle(
-                            showHero ? 'Главное сегодня' : 'Главное',
+                            showHero ? context.l10n.topToday : context.l10n.topNews,
                           ),
                         ),
                       ),
@@ -295,10 +428,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SliverToBoxAdapter(child: SizedBox(height: 24)),
                     ],
-                    const SliverToBoxAdapter(
+                    SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: _SectionTitle('Последние новости'),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _SectionTitle(context.l10n.latestNews),
                       ),
                     ),
                     const SpacedSliverBox(height: 12),
@@ -318,7 +451,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       PrefixedSliverFill(
                         child: Center(
                           child: Text(
-                            'Пока нет материалов',
+                            context.l10n.noMaterials,
                             style: TextStyle(
                               fontSize: 17,
                               color: isDark
@@ -328,6 +461,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       )
+                    else if (isTwoColumn(context))
+                      _tabletFeed(context, blocks, latest.loadingMore)
                     else
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),

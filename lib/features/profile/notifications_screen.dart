@@ -1,9 +1,11 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/notifications/push_service.dart';
 import 'package:chrysotile_app/firebase_options.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 const notificationTopicOptions = <MapEntry<String, String>>[
   MapEntry('cat_glavnye', 'Главное'),
@@ -13,6 +15,22 @@ const notificationTopicOptions = <MapEntry<String, String>>[
   MapEntry('cat_society', 'Общество'),
   MapEntry('cat_special_projects', 'Спецпроекты'),
 ];
+
+/// Push topic name in the interface language; unknown keys keep the
+/// Russian name from [notificationTopicOptions].
+String notificationTopicLabel(AppLocalizations l, String key) {
+  return switch (key) {
+    'cat_glavnye' => l.topicMain,
+    'cat_gosudarstvo' => l.topicCountry,
+    'cat_region' => l.topicRegion,
+    'cat_people' => l.topicPeople,
+    'cat_society' => l.topicSociety,
+    'cat_special_projects' => l.topicSpecial,
+    _ => notificationTopicOptions
+        .firstWhere((e) => e.key == key, orElse: () => MapEntry(key, key))
+        .value,
+  };
+}
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -47,7 +65,7 @@ class NotificationsScreen extends ConsumerWidget {
           child: const Text('Уведомления'),
         ),
       ),
-      body: ListView(
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           Text(
@@ -114,7 +132,7 @@ class NotificationsScreen extends ConsumerWidget {
                 children: notificationTopicOptions.map((entry) {
                   return SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(entry.value),
+                    title: Text(notificationTopicLabel(context.l10n, entry.key)),
                     value: selected.contains(entry.key),
                     onChanged: (value) {
                       ref
@@ -127,7 +145,7 @@ class NotificationsScreen extends ConsumerWidget {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

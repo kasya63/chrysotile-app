@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/api/api_error.dart';
 
 import 'dart:io';
@@ -9,6 +10,7 @@ import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -80,7 +82,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Профиль сохранён')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.profileSaved)));
       Navigator.of(context).pop();
     } catch (error) {
       setState(() {
@@ -104,8 +106,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               : null);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Редактировать профиль')),
-      body: ListView(
+      appBar: AppBar(title: Text(context.l10n.editProfile)),
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Center(
@@ -149,11 +151,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               children: [
                 TextFormField(
                   controller: _firstNameController,
-                  decoration: const InputDecoration(labelText: 'Имя'),
+                  decoration: InputDecoration(labelText: context.l10n.firstNameLabel),
                   validator: (value) {
                     if ((value == null || value.trim().isEmpty) &&
                         _lastNameController.text.trim().isEmpty) {
-                      return 'Укажите имя или фамилию';
+                      return context.l10n.nameOrSurnameRequired;
                     }
                     return null;
                   },
@@ -161,7 +163,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _lastNameController,
-                  decoration: const InputDecoration(labelText: 'Фамилия'),
+                  decoration: InputDecoration(labelText: context.l10n.lastNameLabel),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
@@ -183,14 +185,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Сохранить'),
+                        : Text(context.l10n.save),
                   ),
                 ),
               ],
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

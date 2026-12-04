@@ -1,13 +1,15 @@
 name: chrysotile_app
 description: "Chrysotile mobile news reader for iOS and Android."
 publish_to: 'none'
-version: 1.1.0+10
+version: 1.3.0+12
 
 environment:
   sdk: ^3.12.2
 
 dependencies:
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
   dio: ^5.8.0+1
@@ -30,6 +32,8 @@ dependencies:
   home_widget: ^0.10.0
   youtube_player_iframe: ^6.0.4
   video_player: ^2.14.1
+  sign_in_with_apple: ^8.2.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +70,7 @@ flutter_native_splash:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/icon.png
     - assets/logo_ch.png

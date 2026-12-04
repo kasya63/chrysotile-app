@@ -18,6 +18,9 @@ class VideoScreen extends ConsumerStatefulWidget {
   ConsumerState<VideoScreen> createState() => _VideoScreenState();
 }
 
+/// Compact header (title + A/B switch): every point goes to the player.
+const _headerHeight = 44.0;
+
 class _VideoScreenState extends ConsumerState<VideoScreen> {
   final _pages = PageController();
   int _index = 0;
@@ -41,7 +44,7 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
           Positioned.fill(
             // Nothing of ours may cover the YouTube player, the header too.
             top: source == VideoSource.youtube
-                ? MediaQuery.paddingOf(context).top + 56
+                ? MediaQuery.paddingOf(context).top + _headerHeight
                 : 0,
             child: clips.when(
               loading: () => const Center(
@@ -85,48 +88,52 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
             right: 0,
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(
-                  children: [
-                    const Text(
-                      'Видео',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        shadows: [Shadow(blurRadius: 4)],
-                      ),
-                    ),
-                    const Spacer(),
-                    SegmentedButton<VideoSource>(
-                      style: SegmentedButton.styleFrom(
-                        backgroundColor: Colors.black45,
-                        foregroundColor: Colors.white,
-                        selectedBackgroundColor: Colors.white,
-                        selectedForegroundColor: Colors.black,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(
-                          value: VideoSource.youtube,
-                          label: Text('A · YouTube'),
+                padding: const EdgeInsets.fromLTRB(16, 2, 12, 0),
+                child: SizedBox(
+                  height: _headerHeight - 4,
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Видео',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          shadows: [Shadow(blurRadius: 4)],
                         ),
-                        ButtonSegment(
-                          value: VideoSource.files,
-                          label: Text('B · Файлы'),
+                      ),
+                      const Spacer(),
+                      SegmentedButton<VideoSource>(
+                        style: SegmentedButton.styleFrom(
+                          backgroundColor: Colors.black45,
+                          foregroundColor: Colors.white,
+                          selectedBackgroundColor: Colors.white,
+                          selectedForegroundColor: Colors.black,
+                          visualDensity: VisualDensity.compact,
                         ),
-                      ],
-                      selected: {source},
-                      onSelectionChanged: (v) {
-                        setState(() => _index = 0);
-                        if (_pages.hasClients) {
-                          _pages.jumpToPage(0);
-                        }
-                        ref.read(videoSourceProvider.notifier).state = v.first;
-                      },
-                    ),
-                  ],
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: VideoSource.youtube,
+                            label: Text('A · YouTube'),
+                          ),
+                          ButtonSegment(
+                            value: VideoSource.files,
+                            label: Text('B · Файлы'),
+                          ),
+                        ],
+                        selected: {source},
+                        onSelectionChanged: (v) {
+                          setState(() => _index = 0);
+                          if (_pages.hasClients) {
+                            _pages.jumpToPage(0);
+                          }
+                          ref.read(videoSourceProvider.notifier).state =
+                              v.first;
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -379,75 +386,68 @@ class _ClipPageState extends State<_ClipPage> {
       player = _Poster(widget.clip.posterUrl);
     }
     final clip = widget.clip;
-    return ColoredBox(
-      color: Colors.black,
-      child: Column(
+    final info = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // As large as the screen allows: full width if the height fits,
-          // otherwise full height. Pinned to the top, no empty band above.
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                var w = box.maxWidth;
-                var h = w * 16 / 9;
-                if (h > box.maxHeight) {
-                  h = box.maxHeight;
-                  w = h * 9 / 16;
-                }
-                return Align(
-                  alignment: Alignment.topCenter,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      w < box.maxWidth ? 12 : 0,
-                    ),
-                    child: SizedBox(width: w, height: h, child: player),
-                  ),
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        clip.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          height: 1.25,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        [
-                          'Хризотил КМ · ${clip.date}',
-                          if (_startup != null)
-                            'старт ${(_startup!.inMilliseconds / 1000).toStringAsFixed(1)} с',
-                        ].join(' · '),
-                        style: const TextStyle(
-                          color: Colors.white60,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
+                Text(
+                  clip.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                for (final a in _actions(context, sound: false, compact: true))
-                  a,
+                const SizedBox(height: 2),
+                Text(
+                  'Хризотил КМ · ${clip.date}',
+                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                ),
               ],
             ),
           ),
+          for (final a in _actions(context, sound: false, compact: true)) a,
         ],
+      ),
+    );
+    return ColoredBox(
+      color: Colors.black,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // The player is as large as the screen allows: full width at 9:16.
+          // Our title/actions row sits below it only if there is room left;
+          // on most phones there is not, and YouTube shows the title itself.
+          const infoHeight = 64.0;
+          var w = box.maxWidth;
+          var h = w * 16 / 9;
+          final showInfo = h + infoHeight <= box.maxHeight;
+          if (h > box.maxHeight) {
+            h = box.maxHeight;
+            w = h * 9 / 16;
+          }
+          return Column(
+            children: [
+              Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    w < box.maxWidth - 1 ? 12 : 0,
+                  ),
+                  child: SizedBox(width: w, height: h, child: player),
+                ),
+              ),
+              if (showInfo) info,
+            ],
+          );
+        },
       ),
     );
   }

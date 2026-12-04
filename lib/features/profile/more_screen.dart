@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/api/exchange_rates.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 const _socialBase =
     'https://chrysotile.kz/wp-content/themes/chrysotile-theme/assets/social';
@@ -115,33 +117,34 @@ class MoreScreen extends ConsumerWidget {
     final version = ref.watch(_appVersionProvider).valueOrNull;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final l = context.l10n;
     final rows = <_Row>[
-      _Row('Настройки приложения', () => _push(context, const SettingsScreen())),
+      _Row(l.appSettings, () => _push(context, const SettingsScreen())),
       if (user != null) ...[
-        _Row('Редактировать профиль',
+        _Row(l.editProfile,
             () => _push(context, const EditProfileScreen())),
-        _Row('Заблокированные пользователи',
+        _Row(l.blockedUsers,
             () => _push(context, const BlockedUsersScreen())),
-        _Row('Удалить аккаунт', () => _confirmAndDeleteAccount(context, ref),
+        _Row(l.deleteAccount, () => _confirmAndDeleteAccount(context, ref),
             danger: true),
-        _Row('Выйти', () async {
+        _Row(l.logout, () async {
           await ref.read(pushServiceProvider).unregisterCurrentDevice();
           await ref.read(authControllerProvider.notifier).logout();
         }),
       ],
-      _Row('Обратная связь', () => _push(context, const FeedbackScreen())),
+      _Row(l.feedback, () => _push(context, const FeedbackScreen())),
     ];
 
     return Scaffold(
       backgroundColor:
           isDark ? AppColors.darkPageBackground : const Color(0xFFF5F7FB),
-      body: SafeArea(
+      body: ReadableWidth(child: SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
             Text(
-              'Ещё',
+              l.moreTitle,
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
@@ -187,7 +190,7 @@ class MoreScreen extends ConsumerWidget {
             _Footer(palette: p, version: version),
           ],
         ),
-      ),
+      )),
     );
   }
 }
@@ -258,7 +261,7 @@ class _UserCard extends ConsumerWidget {
                 children: [
                   Text(
                     user == null
-                        ? 'Гость'
+                        ? context.l10n.guest
                         : (user.displayName.isNotEmpty
                             ? user.displayName
                             : user.email),
@@ -270,8 +273,8 @@ class _UserCard extends ConsumerWidget {
                   ),
                   Text(
                     user == null
-                        ? 'Войдите, чтобы комментировать'
-                        : 'Редактировать профиль',
+                        ? context.l10n.loginToComment
+                        : context.l10n.editProfile,
                     style: TextStyle(fontSize: 13, color: p.soft),
                   ),
                 ],
@@ -285,9 +288,9 @@ class _UserCard extends ConsumerWidget {
                   minimumSize: const Size(44, 44),
                 ),
                 onPressed: () => _push(context, const LoginScreen()),
-                child: const Text(
-                  'Войти',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                child: Text(
+                  context.l10n.login,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
           ],
@@ -314,7 +317,7 @@ class _ContactCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Редакция и реклама',
+                  context.l10n.editorialAndAds,
                   style: TextStyle(fontSize: 12, color: p.soft),
                 ),
                 const SizedBox(height: 2),
@@ -339,9 +342,9 @@ class _ContactCard extends StatelessWidget {
               Uri.parse('tel:${AppConfig.editorialPhone}'),
             ),
             icon: const Icon(Icons.call_outlined, size: 18),
-            label: const Text(
-              'Позвонить',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            label: Text(
+              context.l10n.call,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -395,7 +398,9 @@ class _RatesCard extends ConsumerWidget {
                               ? Icons.arrow_drop_up
                               : Icons.arrow_drop_down,
                           color: p.soft,
-                          semanticLabel: r.trend > 0 ? 'вырос' : 'снизился',
+                          semanticLabel: r.trend > 0
+                              ? context.l10n.rateUp
+                              : context.l10n.rateDown,
                         ),
                     ],
                   ),
@@ -406,7 +411,7 @@ class _RatesCard extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
           child: Text(
-            'Курсы Нацбанка РК на ${rates.date}',
+            context.l10n.ratesTitle(rates.date),
             style: TextStyle(fontSize: 11, color: p.soft),
           ),
         ),
@@ -445,27 +450,27 @@ class _Footer extends StatelessWidget {
           alignment: WrapAlignment.center,
           children: [
             link(
-              'Политика конфиденциальности',
+              context.l10n.privacyPolicy,
               () => _push(
                 context,
-                const LegalDocumentScreen(
-                  title: 'Политика конфиденциальности',
+                LegalDocumentScreen(
+                  title: context.l10n.privacyPolicy,
                   assetPath: AppConfig.privacyPolicyAsset,
                 ),
               ),
             ),
             link(
-              'Условия использования',
+              context.l10n.termsOfUse,
               () => _push(
                 context,
-                const LegalDocumentScreen(
-                  title: 'Условия использования',
+                LegalDocumentScreen(
+                  title: context.l10n.termsOfUse,
                   assetPath: AppConfig.termsAsset,
                 ),
               ),
             ),
             link(
-              'Правила использования материалов',
+              context.l10n.materialsRules,
               () => launchUrl(
                 Uri.parse(AppConfig.materialsRulesUrl),
                 mode: LaunchMode.externalApplication,
@@ -477,7 +482,7 @@ class _Footer extends StatelessWidget {
         Text(
           version == null
               ? AppConfig.siteName
-              : '${AppConfig.siteName} · версия $version',
+              : context.l10n.versionLine(AppConfig.siteName, version!),
           style: TextStyle(fontSize: 12, color: p.soft),
         ),
       ],
@@ -490,6 +495,9 @@ Future<void> _confirmAndDeleteAccount(
   WidgetRef ref,
 ) async {
   final passwordController = TextEditingController();
+  // Apple/Google accounts have no password: the dialog only asks to confirm.
+  final hasPassword =
+      ref.read(authControllerProvider).valueOrNull?.hasPassword ?? true;
   var obscure = true;
   var submitting = false;
 
@@ -499,22 +507,24 @@ Future<void> _confirmAndDeleteAccount(
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Удалить аккаунт?'),
+            title: Text(context.l10n.deleteAccountQuestion),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Профиль, аватар и доступ по этому email будут удалены без возможности восстановления. Комментарии останутся как от «Удалённого пользователя».',
+                Text(
+                  hasPassword
+                      ? context.l10n.deleteAccountWarning
+                      : context.l10n.deleteAccountWarningSocial,
                 ),
-                const SizedBox(height: 16),
-                TextField(
+                if (hasPassword) const SizedBox(height: 16),
+                if (hasPassword) TextField(
                   controller: passwordController,
                   obscureText: obscure,
                   enabled: !submitting,
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(
-                    labelText: 'Пароль',
+                    labelText: context.l10n.passwordLabel,
                     suffixIcon: IconButton(
                       onPressed: () => setState(() => obscure = !obscure),
                       icon: Icon(
@@ -530,17 +540,19 @@ Future<void> _confirmAndDeleteAccount(
                 onPressed: submitting
                     ? null
                     : () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Отмена'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: submitting
                     ? null
                     : () async {
                         final password = passwordController.text;
-                        if (password.isEmpty) {
+                        if (hasPassword && password.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Введите пароль для подтверждения'),
+                            SnackBar(
+                              content: Text(
+                                context.l10n.enterPasswordToConfirm,
+                              ),
                             ),
                           );
                           return;
@@ -571,7 +583,7 @@ Future<void> _confirmAndDeleteAccount(
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                message ?? 'Не удалось удалить аккаунт',
+                                message ?? context.l10n.deleteAccountFailed,
                               ),
                             ),
                           );
@@ -586,7 +598,7 @@ Future<void> _confirmAndDeleteAccount(
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Удалить'),
+                    : Text(context.l10n.delete),
               ),
             ],
           );
@@ -599,7 +611,7 @@ Future<void> _confirmAndDeleteAccount(
 
   if (confirmed == true && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Аккаунт удалён')),
+      SnackBar(content: Text(context.l10n.accountDeleted)),
     );
   }
 }

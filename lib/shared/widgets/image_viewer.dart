@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:flutter/material.dart';
@@ -96,7 +97,7 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
                     foregroundColor: Colors.white,
                   ),
                   icon: const Icon(Icons.close),
-                  tooltip: 'Закрыть',
+                  tooltip: context.l10n.close,
                 ),
               ),
             ),

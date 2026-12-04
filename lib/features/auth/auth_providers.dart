@@ -1,6 +1,7 @@
 import 'package:chrysotile_app/core/api/chrysotile_api.dart';
 import 'package:chrysotile_app/core/models/auth_models.dart';
 import 'package:chrysotile_app/core/storage/token_storage.dart';
+import 'package:chrysotile_app/features/auth/social_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
@@ -40,6 +41,47 @@ class AuthController extends AsyncNotifier<AuthUser?> {
       await ref.read(tokenStorageProvider).writeToken(session.token);
       final me = await ref.read(apiProvider).fetchMe();
       state = AsyncData(me);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+      rethrow;
+    }
+  }
+
+  /// Apple sheet → server. Returns false if the user closed the sheet.
+  Future<bool> loginWithApple() async {
+    final result = await SocialSignIn.apple();
+    if (result == null) {
+      return false;
+    }
+    await _finishSocial(
+      () => ref.read(apiProvider).loginWithApple(
+            identityToken: result.identityToken,
+            authorizationCode: result.authorizationCode,
+            firstName: result.firstName,
+            lastName: result.lastName,
+          ),
+    );
+    return true;
+  }
+
+  /// Google sheet → server. Returns false if the user closed the sheet.
+  Future<bool> loginWithGoogle() async {
+    final idToken = await SocialSignIn.google();
+    if (idToken == null) {
+      return false;
+    }
+    await _finishSocial(
+      () => ref.read(apiProvider).loginWithGoogle(idToken: idToken),
+    );
+    return true;
+  }
+
+  Future<void> _finishSocial(Future<AuthSession> Function() request) async {
+    state = const AsyncLoading();
+    try {
+      final session = await request();
+      await ref.read(tokenStorageProvider).writeToken(session.token);
+      state = AsyncData(await ref.read(apiProvider).fetchMe());
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
       rethrow;
@@ -86,12 +128,14 @@ class AuthController extends AsyncNotifier<AuthUser?> {
 
   Future<void> logout() async {
     await ref.read(tokenStorageProvider).clear();
+    await SocialSignIn.signOutGoogle();
     state = const AsyncData(null);
   }
 
-  Future<void> deleteAccount({required String password}) async {
+  Future<void> deleteAccount({String password = ''}) async {
     await ref.read(apiProvider).deleteAccount(password: password);
     await ref.read(tokenStorageProvider).clear();
+    await SocialSignIn.signOutGoogle();
     state = const AsyncData(null);
   }
 

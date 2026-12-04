@@ -1,8 +1,10 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chrysotile_app/core/storage/offline_store.dart';
 import 'package:chrysotile_app/core/models/post_models.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 /// Current text scale (system "Larger Text" x in-app A/A/A), used to size
 /// fixed-height cards so large fonts never overflow.
@@ -127,7 +129,7 @@ class _CategoryBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final category =
-        post.categories.isNotEmpty ? post.categories.first.name : 'Новости';
+        post.categories.isNotEmpty ? post.categories.first.name : context.l10n.news;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -170,7 +172,7 @@ class _MetaRow extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(
           child: Text(
-            post.dateDisplay.isNotEmpty ? post.dateDisplay : 'Дата',
+            post.dateDisplay.isNotEmpty ? post.dateDisplay : context.l10n.dateFallback,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style.copyWith(color: metaColor),
@@ -200,7 +202,7 @@ class _BookmarkButton extends StatelessWidget {
     return IconButton(
       onPressed: onTap,
       visualDensity: VisualDensity.compact,
-      tooltip: filled ? 'Убрать из заметок' : 'Сохранить',
+      tooltip: filled ? context.l10n.removeFromNotes : context.l10n.save,
       icon: Icon(
         filled ? Icons.bookmark : Icons.bookmark_border,
         size: 26,
@@ -235,7 +237,14 @@ class HeroTodayCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: AspectRatio(
-          aspectRatio: 1.0,
+          // Square on phones; on tablets a square lead photo would fill the
+          // whole screen, so it becomes a wide banner.
+          aspectRatio: !isTwoColumn(context)
+              ? 1.0
+              // iPad landscape: a lower banner so the feed shows below it.
+              : MediaQuery.orientationOf(context) == Orientation.landscape
+                  ? 3.0
+                  : 2.1,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -263,9 +272,9 @@ class HeroTodayCard extends StatelessWidget {
                     color: AppColors.blue.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
-                    'Новое',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.badgeNew,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -282,7 +291,7 @@ class HeroTodayCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      post.title.isNotEmpty ? post.title : 'Новость',
+                      post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -294,7 +303,7 @@ class HeroTodayCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${post.dateDisplay}  ·  ${post.views} просм.',
+                      '${post.dateDisplay}  ·  ${context.l10n.viewsShort(post.views)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -321,6 +330,7 @@ class BigNewsCard extends StatelessWidget {
     required this.onTap,
     required this.bookmarked,
     required this.onBookmarkTap,
+    this.height,
   });
 
   final PostCard post;
@@ -328,16 +338,21 @@ class BigNewsCard extends StatelessWidget {
   final bool bookmarked;
   final VoidCallback onBookmarkTap;
 
+  /// Fixed card height (iPad lead story next to a column of list cards):
+  /// the photo takes whatever the text leaves, so both columns end level.
+  final double? height;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final image = post.image.hasUrl ? post.image : post.thumbnail;
-    final placeholder =
-        isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
+    final photo = image.hasUrl
+        ? _networkImage(image, placeholder(isDark))
+        : Container(color: placeholder(isDark));
     final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+    final card = Padding(
+      padding: EdgeInsets.only(bottom: height == null ? 16 : 0),
       child: Material(
         color: isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -352,16 +367,21 @@ class BigNewsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(14)),
-                  child: AspectRatio(
-                    aspectRatio: 16 / 10,
-                    child: image.hasUrl
-                        ? _networkImage(image, placeholder)
-                        : Container(color: placeholder),
+                if (height != null)
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(14),
+                      ),
+                      child: SizedBox(width: double.infinity, child: photo),
+                    ),
+                  )
+                else
+                  ClipRRect(
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(14)),
+                    child: AspectRatio(aspectRatio: 16 / 10, child: photo),
                   ),
-                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 6, 8),
                   child: Column(
@@ -372,8 +392,8 @@ class BigNewsCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
-                          post.title.isNotEmpty ? post.title : 'Новость',
-                          maxLines: 5,
+                          post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
+                          maxLines: height == null ? 5 : 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 21,
@@ -402,7 +422,11 @@ class BigNewsCard extends StatelessWidget {
         ),
       ),
     );
+    return height == null ? card : SizedBox(height: height, child: card);
   }
+
+  static Color placeholder(bool isDark) =>
+      isDark ? AppColors.darkBorder : AppColors.thumbnailPlaceholder;
 }
 
 /// Two compact cards side by side.
@@ -422,14 +446,16 @@ class NewsPairRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
+        // Two cards on phones; tablets pass three or four.
         children: [
-          Expanded(child: _GridCard(post: posts[0], onTap: () => onTap(posts[0]))),
-          const SizedBox(width: 12),
-          Expanded(
-            child: posts.length > 1
-                ? _GridCard(post: posts[1], onTap: () => onTap(posts[1]))
-                : const SizedBox.shrink(),
-          ),
+          for (var k = 0; k < (posts.length < 2 ? 2 : posts.length); k++) ...[
+            if (k > 0) const SizedBox(width: 12),
+            Expanded(
+              child: k < posts.length
+                  ? _GridCard(post: posts[k], onTap: () => onTap(posts[k]))
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ],
       ),
     );
@@ -466,7 +492,7 @@ class _GridCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            post.title.isNotEmpty ? post.title : 'Новость',
+            post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
             maxLines: 5,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -559,7 +585,7 @@ class NewsCarousel extends StatelessWidget {
                         const SizedBox(height: 8),
                         Expanded(
                           child: Text(
-                            post.title.isNotEmpty ? post.title : 'Новость',
+                            post.title.isNotEmpty ? post.title : context.l10n.newsItemFallback,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -585,6 +611,14 @@ class NewsCarousel extends StatelessWidget {
 }
 
 class NewsListCard extends StatelessWidget {
+  /// Height of a card with a photo (without the 12 pt gap below it).
+  static double heightFor(BuildContext context) {
+    final scale = textScaleOf(context);
+    return isTwoColumn(context)
+        ? (140.0 * scale).clamp(140.0, 240.0).toDouble()
+        : (112.0 * scale).clamp(112.0, 190.0).toDouble();
+  }
+
   const NewsListCard({
     super.key,
     required this.post,
@@ -612,7 +646,11 @@ class NewsListCard extends StatelessWidget {
     final scale = textScaleOf(context);
     // Height grows with the text size so nothing is clipped or overlaps;
     // the thumbnail itself stays a fixed 4:3 so all cards line up.
-    final cardHeight = (112.0 * scale).clamp(112.0, 190.0).toDouble();
+    // iPad: a taller card and a bigger photo, so three lines of the larger
+    // tablet text always fit.
+    final tablet = isTwoColumn(context);
+    final cardHeight = heightFor(context);
+    final thumbWidth = tablet ? 160.0 : 120.0;
 
     final titleStyle = TextStyle(
       fontSize: 16,
@@ -648,8 +686,8 @@ class NewsListCard extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(10),
                             child: SizedBox(
-                              width: 120,
-                              height: 90,
+                              width: thumbWidth,
+                              height: thumbWidth * 3 / 4,
                               child: _networkImage(image, placeholder),
                             ),
                           ),
@@ -666,7 +704,7 @@ class NewsListCard extends StatelessWidget {
                                   child: Text(
                                     post.title.isNotEmpty
                                         ? post.title
-                                        : 'Новость',
+                                        : context.l10n.newsItemFallback,
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
                                     style: titleStyle,
@@ -695,7 +733,7 @@ class NewsListCard extends StatelessWidget {
                               Text(
                                 post.title.isNotEmpty
                                     ? post.title
-                                    : 'Новость',
+                                    : context.l10n.newsItemFallback,
                                 maxLines: 4,
                                 overflow: TextOverflow.ellipsis,
                                 style: titleStyle,

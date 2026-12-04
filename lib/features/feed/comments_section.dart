@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/models/auth_models.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:chrysotile_app/features/auth/login_screen.dart';
@@ -34,12 +35,14 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
     super.dispose();
   }
 
-  void _toast(String message) {
+  /// Shows a message if the section is still on screen; the text is picked
+  /// only then, so it is safe to call after an `await`.
+  void _toast(String Function(AppLocalizations l) message) {
     if (!mounted) {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(content: Text(message(context.l10n))),
     );
   }
 
@@ -74,10 +77,10 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
       _controller.clear();
       setState(() => _replyTo = null);
       ref.invalidate(commentsProvider(widget.postId));
-      _toast('Комментарий отправлен — он появится после проверки редакцией');
+      _toast((l) => l.commentSentForReview);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Не удалось отправить комментарий');
+        setState(() => _error = context.l10n.commentSendFailed);
       }
     } finally {
       if (mounted) {
@@ -103,7 +106,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
 
   Future<void> _vote(ArticleComment comment, int value) async {
     if (!ref.read(isLoggedInProvider)) {
-      _toast('Войдите, чтобы оценивать комментарии');
+      _toast((l) => l.loginToRate);
       return;
     }
     final current = _voted[comment.id] ?? comment;
@@ -122,7 +125,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
       if (mounted) {
         setState(() => _voted[comment.id] = current);
       }
-      _toast('Не удалось сохранить оценку');
+      _toast((l) => l.rateSaveFailed);
     }
   }
 
@@ -153,9 +156,9 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
             content: text.trim(),
           );
       ref.invalidate(commentsProvider(widget.postId));
-      _toast('Комментарий изменён');
+      _toast((l) => l.commentEdited);
     } catch (_) {
-      _toast('Не удалось изменить комментарий');
+      _toast((l) => l.commentEditFailed);
     }
   }
 
@@ -163,16 +166,16 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Удалить комментарий?'),
-        content: const Text('Это действие нельзя отменить.'),
+        title: Text(context.l10n.deleteCommentQuestion),
+        content: Text(context.l10n.cannotUndo),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -183,9 +186,9 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
     try {
       await ref.read(apiProvider).deleteComment(comment.id);
       ref.invalidate(commentsProvider(widget.postId));
-      _toast('Комментарий удалён');
+      _toast((l) => l.commentDeleted);
     } catch (_) {
-      _toast('Не удалось удалить комментарий');
+      _toast((l) => l.commentDeleteFailed);
     }
   }
 
@@ -203,12 +206,9 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
             reason: result.reason,
             details: result.details,
           );
-      _toast('Жалоба отправлена, редакция рассмотрит её в течение 24 часов');
+      _toast((l) => l.reportSent);
     } catch (_) {
-      _toast(
-        'Комментарий скрыт, но жалобу отправить не удалось. '
-        'Попробуйте позже или напишите в «Обратную связь».',
-      );
+      _toast((l) => l.reportSendFailed);
     }
   }
 
@@ -216,20 +216,16 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Заблокировать ${comment.author}?'),
-        content: const Text(
-          'Вы больше не увидите комментарии этого пользователя. '
-          'Редакция получит уведомление и проверит его комментарии. '
-          'Разблокировать можно в «Ещё» → «Заблокированные пользователи».',
-        ),
+        title: Text(context.l10n.blockUserQuestion(comment.author)),
+        content: Text(context.l10n.blockUserExplain),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Заблокировать'),
+            child: Text(context.l10n.block),
           ),
         ],
       ),
@@ -238,7 +234,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
       return;
     }
     await ref.read(moderationProvider.notifier).block(comment);
-    _toast('Пользователь заблокирован');
+    _toast((l) => l.userBlocked);
   }
 
   @override
@@ -252,7 +248,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Комментарии',
+          context.l10n.comments,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
@@ -260,15 +256,18 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
         ),
         const SizedBox(height: 12),
         if (!loggedIn)
-          Card(
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+            margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Чтобы оставить комментарий, войдите в аккаунт.',
-                    style: TextStyle(fontSize: 17),
+                  Text(
+                    context.l10n.loginToLeaveComment,
+                    style: const TextStyle(fontSize: 17),
                   ),
                   const SizedBox(height: 12),
                   FilledButton.tonal(
@@ -279,21 +278,21 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
                         ),
                       );
                     },
-                    child: const Text('Войти'),
+                    child: Text(context.l10n.login),
                   ),
                 ],
               ),
             ),
-          )
+          ))
         else ...[
           if (_replyTo != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: InputChip(
                 avatar: const Icon(Icons.reply, size: 18),
-                label: Text('Ответ для ${_replyTo!.author}'),
+                label: Text(context.l10n.replyTo(_replyTo!.author)),
                 onDeleted: () => setState(() => _replyTo = null),
-                deleteButtonTooltipMessage: 'Отменить ответ',
+                deleteButtonTooltipMessage: context.l10n.cancelReply,
               ),
             ),
           TextField(
@@ -304,8 +303,8 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
             style: const TextStyle(fontSize: 17),
             decoration: InputDecoration(
               hintText: _replyTo == null
-                  ? 'Ваш комментарий…'
-                  : 'Ваш ответ…',
+                  ? context.l10n.yourComment
+                  : context.l10n.yourReply,
               border: OutlineInputBorder(),
             ),
           ),
@@ -327,7 +326,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Отправить'),
+                  : Text(context.l10n.send),
             ),
           ),
         ],
@@ -338,7 +337,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
             child: Center(child: CircularProgressIndicator()),
           ),
           error: (error, _) =>
-              const Text('Не удалось загрузить комментарии'),
+              Text(context.l10n.commentsLoadFailed),
           data: (all) {
             final items = _threaded(all
                 .map((c) => _voted[c.id] ?? c)
@@ -350,7 +349,7 @@ class _CommentsSectionState extends ConsumerState<CommentsSection> {
                 .toList());
             if (items.isEmpty) {
               return Text(
-                'Пока нет комментариев',
+                context.l10n.noComments,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -468,7 +467,7 @@ class _CommentTile extends StatelessWidget {
                     ),
               ),
               PopupMenuButton<String>(
-                tooltip: 'Действия',
+                tooltip: context.l10n.actions,
                 icon: Icon(Icons.more_vert, color: soft),
                 onSelected: (value) {
                   switch (value) {
@@ -483,22 +482,22 @@ class _CommentTile extends StatelessWidget {
                   }
                 },
                 itemBuilder: (context) => isOwn
-                    ? const [
+                    ? [
                         PopupMenuItem<String>(
                           value: 'edit',
-                          child: Text('Редактировать'),
+                          child: Text(context.l10n.edit),
                         ),
                         PopupMenuItem<String>(
                           value: 'delete',
-                          child: Text('Удалить'),
+                          child: Text(context.l10n.delete),
                         ),
                       ]
                     : [
-                        const PopupMenuItem<String>(
+                        PopupMenuItem<String>(
                           value: 'report',
                           child: ListTile(
-                            leading: Icon(Icons.flag_outlined),
-                            title: Text('Пожаловаться'),
+                            leading: const Icon(Icons.flag_outlined),
+                            title: Text(context.l10n.report),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -511,7 +510,7 @@ class _CommentTile extends StatelessWidget {
                                 color: Theme.of(context).colorScheme.error,
                               ),
                               title: Text(
-                                'Заблокировать пользователя',
+                                context.l10n.blockUser,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.error,
                                 ),
@@ -532,7 +531,7 @@ class _CommentTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'На проверке у редакции',
+                context.l10n.pendingReview,
                 style: TextStyle(fontSize: 13, color: soft),
               ),
             )
@@ -547,7 +546,7 @@ class _CommentTile extends StatelessWidget {
                     active: comment.myVote == 1,
                     count: comment.likes,
                     activeColor: accent,
-                    label: 'Нравится',
+                    label: context.l10n.like,
                     onTap: onLike,
                   ),
                   reaction(
@@ -556,7 +555,7 @@ class _CommentTile extends StatelessWidget {
                     active: comment.myVote == -1,
                     count: comment.dislikes,
                     activeColor: down,
-                    label: 'Не нравится',
+                    label: context.l10n.dislike,
                     onTap: onDislike,
                   ),
                   TextButton(
@@ -565,9 +564,9 @@ class _CommentTile extends StatelessWidget {
                       foregroundColor: accent,
                       minimumSize: const Size(48, 40),
                     ),
-                    child: const Text(
-                      'Ответить',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                    child: Text(
+                      context.l10n.reply,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -601,7 +600,7 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Редактировать комментарий'),
+      title: Text(context.l10n.editComment),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -613,11 +612,11 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Отмена'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _controller.text),
-          child: const Text('Сохранить'),
+          child: Text(context.l10n.save),
         ),
       ],
     );
@@ -644,7 +643,7 @@ class _ReportCommentDialogState extends State<_ReportCommentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Пожаловаться на комментарий'),
+      title: Text(context.l10n.reportComment),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -660,7 +659,7 @@ class _ReportCommentDialogState extends State<_ReportCommentDialog> {
                   for (final reason in reportReasons)
                     RadioListTile<String>(
                       value: reason,
-                      title: Text(reason),
+                      title: Text(reportReasonLabel(context.l10n, reason)),
                       contentPadding: EdgeInsets.zero,
                       dense: true,
                     ),
@@ -672,15 +671,14 @@ class _ReportCommentDialogState extends State<_ReportCommentDialog> {
               controller: _details,
               minLines: 2,
               maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Комментарий (необязательно)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.reportDetailsLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Комментарий будет скрыт у вас. Редакция рассмотрит жалобу '
-              'в течение 24 часов.',
+              context.l10n.reportExplain,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -689,14 +687,14 @@ class _ReportCommentDialogState extends State<_ReportCommentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Отмена'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(
             context,
             (reason: _reason, details: _details.text),
           ),
-          child: const Text('Отправить'),
+          child: Text(context.l10n.send),
         ),
       ],
     );

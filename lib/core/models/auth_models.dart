@@ -8,6 +8,7 @@ class AuthUser {
     this.lastName = '',
     this.nickname = '',
     this.avatarUrl = '',
+    this.hasPassword = true,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -23,6 +24,7 @@ class AuthUser {
       lastName: json['last_name'] as String? ?? '',
       nickname: json['nickname'] as String? ?? '',
       avatarUrl: json['avatar_url'] as String? ?? '',
+      hasPassword: json['has_password'] as bool? ?? true,
     );
   }
 
@@ -35,6 +37,10 @@ class AuthUser {
   final String nickname;
   final String avatarUrl;
 
+  /// False for accounts made by Apple/Google sign-in: deleting such an
+  /// account needs no password.
+  final bool hasPassword;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'email': email,
@@ -44,6 +50,7 @@ class AuthUser {
         'last_name': lastName,
         'nickname': nickname,
         'avatar_url': avatarUrl,
+        'has_password': hasPassword,
       };
 }
 

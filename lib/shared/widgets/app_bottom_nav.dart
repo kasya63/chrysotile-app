@@ -1,15 +1,16 @@
 import 'package:chrysotile_app/core/config/app_config.dart';
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Tabs in the order of MainShell; «Видео» only in the video test build.
-const _items = [
-  (Icons.home_outlined, Icons.home_rounded, 'Главная'),
-  if (AppConfig.videoTest)
-    (Icons.smart_display_outlined, Icons.smart_display, 'Видео'),
-  (Icons.bookmark_border_rounded, Icons.bookmark_rounded, 'Закладки'),
-  (Icons.grid_view_outlined, Icons.grid_view_rounded, 'Ещё'),
-];
+List<(IconData, IconData, String)> _items(AppLocalizations l) => [
+      (Icons.home_outlined, Icons.home_rounded, l.navHome),
+      if (AppConfig.videoTest)
+        (Icons.smart_display_outlined, Icons.smart_display, l.navVideo),
+      (Icons.bookmark_border_rounded, Icons.bookmark_rounded, l.navBookmarks),
+      (Icons.grid_view_outlined, Icons.grid_view_rounded, l.navMore),
+    ];
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -52,7 +53,7 @@ class AppBottomNav extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                for (final (i, item) in _items.indexed)
+                for (final (i, item) in _items(context.l10n).indexed)
                   _NavItem(
                     icon: item.$1,
                     selectedIcon: item.$2,
@@ -123,6 +124,9 @@ class _NavItem extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,

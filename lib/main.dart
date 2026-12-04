@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/notifications/push_service.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/core/theme/text_scale_provider.dart';
@@ -8,12 +9,16 @@ import 'package:chrysotile_app/features/feed/article_screen.dart';
 import 'package:chrysotile_app/features/feed/feed_providers.dart';
 import 'package:chrysotile_app/features/shell/main_shell.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
-/// Widest the app content gets on big screens (points).
+/// Widest the app content gets on phones in landscape and similar (points).
 const _maxContentWidth = 720.0;
+
+/// Tablets (iPad, unfolded foldables) use more of the screen: news lists go
+/// into two or three columns, articles and settings keep a readable column.
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -59,6 +64,7 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
     // Starts keeping bookmarked articles available offline.
     ref.watch(offlineSyncProvider);
     final textScale = ref.watch(textScaleProvider);
+    final locale = ref.watch(appLocaleProvider);
 
     return MaterialApp(
       navigatorKey: navigatorKey,
@@ -67,15 +73,32 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
       themeMode: appearance.themeMode,
       theme: AppTheme.light(font: appearance.font),
       darkTheme: AppTheme.dark(font: appearance.font),
+      locale: locale,
+      supportedLocales: supportedAppLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      localeResolutionCallback: (device, _) => L10n.resolve(device),
       builder: (context, child) {
+        // Texts outside widgets (API errors, push channel) follow the UI.
+        L10n.update(Localizations.localeOf(context));
         final media = MediaQuery.of(context);
         // Respect iOS "Larger Text" together with the in-app A/A/A choice.
         final system = media.textScaler.scale(1.0);
-        final combined = (system * textScale).clamp(1.0, 1.9).toDouble();
+        final tablet = media.size.shortestSide >= 600;
+        // iPad is read from further away: base text one step larger.
+        final combined = (system * textScale * (tablet ? 1.15 : 1.0))
+            .clamp(1.0, tablet ? 2.2 : 1.9)
+            .toDouble();
         // Foldables opened, landscape, iPhone Duo inner screen: keep a
         // readable column in the middle instead of stretched lines and cards.
         final width = media.size.width;
-        final column = width > _maxContentWidth ? _maxContentWidth : width;
+        // iPad: the whole screen is used, each screen lays itself out.
+        final cap = tablet ? double.infinity : _maxContentWidth;
+        final column = width > cap ? cap : width;
         final content = MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(combined),
@@ -83,7 +106,7 @@ class _ChrysotileAppState extends ConsumerState<ChrysotileApp> {
           ),
           child: child ?? const SizedBox.shrink(),
         );
-        if (width <= _maxContentWidth) {
+        if (width <= cap) {
           return content;
         }
         return ColoredBox(

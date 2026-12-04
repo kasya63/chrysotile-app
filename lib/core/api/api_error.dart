@@ -1,13 +1,16 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:dio/dio.dart';
 
-/// Turns an API error into a short Russian message for the user.
+/// Turns an API error into a short message in the interface language.
+/// Texts the server sends itself (`message`) are shown as they are.
 ///
 /// The site runs Wordfence: after failed logins it answers with an HTML
 /// "temporarily blocked" page (HTTP 503) instead of JSON, so that case is
 /// recognised explicitly rather than shown as a generic network error.
 String describeApiError(Object error) {
+  final l = L10n.current;
   if (error is! DioException) {
-    return 'Что-то пошло не так. Попробуйте ещё раз.';
+    return l.errGeneric;
   }
 
   final response = error.response;
@@ -17,7 +20,7 @@ String describeApiError(Object error) {
   if (data is Map) {
     final code = data['code'];
     if (code is String && _isBadCredentials(code)) {
-      return 'Неверный email или пароль.';
+      return l.errBadCredentials;
     }
     final message = data['message'];
     if (message is String && message.trim().isNotEmpty) {
@@ -26,8 +29,7 @@ String describeApiError(Object error) {
   }
 
   if (data is String && _looksLikeLockout(data)) {
-    return 'Вход временно ограничен из-за неудачных попыток. '
-        'Попробуйте через несколько минут.';
+    return l.errLoginLocked;
   }
 
   switch (error.type) {
@@ -35,29 +37,29 @@ String describeApiError(Object error) {
     case DioExceptionType.sendTimeout:
     case DioExceptionType.receiveTimeout:
     case DioExceptionType.transformTimeout:
-      return 'Сервер долго не отвечает. Попробуйте ещё раз.';
+      return l.errTimeout;
     case DioExceptionType.connectionError:
-      return 'Нет соединения с сервером. Проверьте интернет.';
+      return l.errNoConnection;
     case DioExceptionType.badCertificate:
-      return 'Не удалось установить защищённое соединение.';
+      return l.errTls;
     case DioExceptionType.cancel:
-      return 'Запрос отменён.';
+      return l.errCancelled;
     default:
       break;
   }
 
   if (status == 429) {
-    return 'Слишком много запросов. Попробуйте через несколько минут.';
+    return l.errTooManyRequests;
   }
   if (status != null && status >= 500) {
-    return 'Сервер временно недоступен. Попробуйте позже.';
+    return l.errServerUnavailable;
   }
   if (error.message != null && error.type != DioExceptionType.badResponse) {
     return error.message!;
   }
   return status != null
-      ? 'Не удалось выполнить запрос (код $status).'
-      : 'Нет соединения с сервером. Проверьте интернет.';
+      ? l.errRequestFailed(status)
+      : l.errNoConnection;
 }
 
 bool _isBadCredentials(String code) {

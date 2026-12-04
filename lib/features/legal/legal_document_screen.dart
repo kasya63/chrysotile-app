@@ -1,5 +1,7 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class LegalDocumentScreen extends StatelessWidget {
   const LegalDocumentScreen({
@@ -17,7 +19,7 @@ class LegalDocumentScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: FutureBuilder<String>(
+      body: ReadableWidth(child: FutureBuilder<String>(
         future: rootBundle.loadString(assetPath),
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -29,7 +31,7 @@ class LegalDocumentScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Не удалось загрузить документ.',
+                  context.l10n.documentLoadFailed,
                   style: textTheme.bodyLarge?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -71,7 +73,7 @@ class LegalDocumentScreen extends StatelessWidget {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

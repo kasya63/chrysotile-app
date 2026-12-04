@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -10,7 +11,7 @@ class AppSearchField extends StatelessWidget {
     this.onTap,
     this.readOnly = false,
     this.autofocus = false,
-    this.hintText = 'Поиск новостей...',
+    this.hintText,
   });
 
   final TextEditingController? controller;
@@ -19,7 +20,7 @@ class AppSearchField extends StatelessWidget {
   final VoidCallback? onTap;
   final bool readOnly;
   final bool autofocus;
-  final String hintText;
+  final String? hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ class AppSearchField extends StatelessWidget {
         color: isDark ? AppColors.darkText : Colors.black,
       ),
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: hintText ?? context.l10n.searchHint,
         hintStyle: TextStyle(
           fontSize: 16,
           color: isDark

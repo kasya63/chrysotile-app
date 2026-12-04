@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/storage/bookmarks_store.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/feed/article_screen.dart';
@@ -6,6 +7,7 @@ import 'package:chrysotile_app/shared/widgets/error_state.dart';
 import 'package:chrysotile_app/shared/widgets/post_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class BookmarksScreen extends ConsumerWidget {
   const BookmarksScreen({super.key});
@@ -16,7 +18,7 @@ class BookmarksScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: SafeArea(
+      body: ReadableWidth(child: SafeArea(
         bottom: false,
         child: bookmarks.when(
                 loading: () =>
@@ -33,7 +35,7 @@ class BookmarksScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Мои заметки',
+                            context.l10n.myNotes,
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w500,
@@ -68,7 +70,7 @@ class BookmarksScreen extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                'Заметок',
+                                context.l10n.notesStatLabel,
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w500,
@@ -84,7 +86,7 @@ class BookmarksScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 20),
                     _SectionHeader(
-                      title: 'Недавние заметки',
+                      title: context.l10n.recentNotes,
                       onAll: () => _openAllNotes(context, data.items),
                     ),
                     const SizedBox(height: 12),
@@ -92,7 +94,7 @@ class BookmarksScreen extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 24),
                         child: Text(
-                          'Пока нет заметок. Сохраняйте новости закладкой на карточке.',
+                          context.l10n.notesEmpty,
                           style: TextStyle(
                             color: isDark
                                 ? AppColors.darkTextSoft
@@ -112,7 +114,7 @@ class BookmarksScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Папки',
+                            context.l10n.folders,
                             style: TextStyle(
                               fontSize: 16,
                               color: isDark
@@ -125,7 +127,7 @@ class BookmarksScreen extends ConsumerWidget {
                           onPressed: () => _showCreateFolderDialog(context, ref),
                           icon: const Icon(Icons.create_new_folder_outlined,
                               size: 18),
-                          label: const Text('Новая'),
+                          label: Text(context.l10n.newFolderShort),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.blue,
                           ),
@@ -135,7 +137,7 @@ class BookmarksScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     if (data.folders.isEmpty)
                       Text(
-                        'Создайте папку и раскладывайте заметки как удобно.',
+                        context.l10n.foldersHint,
                         style: TextStyle(
                           color: isDark
                               ? AppColors.darkTextSoft
@@ -148,7 +150,7 @@ class BookmarksScreen extends ConsumerWidget {
                             .where((item) => item.folderId == folder.id)
                             .length;
                         return _FolderRow(
-                          title: folder.name,
+                          title: context.l10n.folderName(folder.id, folder.name),
                           count: count,
                           onTap: () => _openFolder(context, folder, data),
                           icon: folder.id == readLaterFolderId
@@ -162,7 +164,7 @@ class BookmarksScreen extends ConsumerWidget {
                   ],
                 ),
         ),
-      ),
+      )),
     );
   }
 
@@ -170,7 +172,7 @@ class BookmarksScreen extends ConsumerWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => NotesListScreen(
-          title: 'Все заметки',
+          title: context.l10n.allNotes,
           items: items,
         ),
       ),
@@ -187,7 +189,7 @@ class BookmarksScreen extends ConsumerWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => NotesListScreen(
-          title: folder.name,
+          title: context.l10n.folderName(folder.id, folder.name),
           items: items,
           folderId: folder.id,
         ),
@@ -203,20 +205,20 @@ class BookmarksScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Новая папка'),
+        title: Text(context.l10n.newFolder),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Название папки'),
+          decoration: InputDecoration(hintText: context.l10n.folderNameHint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Отмена'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Создать'),
+            child: Text(context.l10n.create),
           ),
         ],
       ),
@@ -239,12 +241,12 @@ class BookmarksScreen extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: const Text('Переименовать'),
+              title: Text(context.l10n.rename),
               onTap: () => Navigator.pop(context, 'rename'),
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline),
-              title: const Text('Удалить'),
+              title: Text(context.l10n.delete),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
           ],
@@ -262,16 +264,16 @@ class BookmarksScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Переименовать папку'),
+        title: Text(context.l10n.renameFolder),
         content: TextField(controller: controller, autofocus: true),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Отмена'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Сохранить'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),
@@ -328,21 +330,21 @@ class _BookmarkCard extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ListTile(title: Text('Действия с заметкой')),
+            ListTile(title: Text(context.l10n.noteActions)),
             ListTile(
               leading: const Icon(Icons.bookmark_remove_outlined),
-              title: const Text('Убрать из заметок'),
+              title: Text(context.l10n.removeFromNotes),
               onTap: () => Navigator.pop(context, 'remove'),
             ),
             ListTile(
               leading: const Icon(Icons.folder_off_outlined),
-              title: const Text('Без папки'),
+              title: Text(context.l10n.noFolder),
               onTap: () => Navigator.pop(context, 'none'),
             ),
             ...folders.map(
               (folder) => ListTile(
                 leading: const Icon(Icons.folder),
-                title: Text(folder.name),
+                title: Text(context.l10n.folderName(folder.id, folder.name)),
                 onTap: () => Navigator.pop(context, folder.id),
               ),
             ),
@@ -389,18 +391,15 @@ class NotesListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: liveItems.isEmpty
-          ? const Center(child: Text('В этой папке пока пусто'))
-          : ListView.builder(
+      body: ReadableWidth(child: liveItems.isEmpty
+          ? Center(child: Text(context.l10n.folderEmpty))
+          : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: liveItems.length,
-              itemBuilder: (context, index) {
-                return _BookmarkCard(
-                  item: liveItems[index],
-                  folders: folders,
-                );
-              },
-            ),
+              children: inTwoColumns(context, [
+                for (final item in liveItems)
+                  _BookmarkCard(item: item, folders: folders),
+              ]),
+            )),
     );
   }
 }
@@ -433,7 +432,7 @@ class _SectionHeader extends StatelessWidget {
         GestureDetector(
           onTap: onAll,
           child: Text(
-            'Все',
+            context.l10n.all,
             style: TextStyle(
               fontSize: 16,
               color: isDark ? AppColors.blueSoft : AppColors.blue,
@@ -506,7 +505,7 @@ class _FolderRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '$count заметок',
+                        context.l10n.notesCount(count),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,

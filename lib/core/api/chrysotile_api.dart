@@ -136,6 +136,51 @@ class ChrysotileApi {
     );
   }
 
+  /// Sign in with Apple: the server checks the identity token and returns
+  /// the same JWT as the email login. Apple gives the name only once.
+  Future<AuthSession> loginWithApple({
+    required String identityToken,
+    required String authorizationCode,
+    String firstName = '',
+    String lastName = '',
+  }) {
+    return _socialLogin('/auth/apple', {
+      'identity_token': identityToken,
+      'authorization_code': authorizationCode,
+      'first_name': firstName,
+      'last_name': lastName,
+    });
+  }
+
+  Future<AuthSession> loginWithGoogle({required String idToken}) {
+    return _socialLogin('/auth/google', {'id_token': idToken});
+  }
+
+  Future<AuthSession> _socialLogin(
+    String path,
+    Map<String, String> data,
+  ) async {
+    final response = await _dio.post<Map<String, dynamic>>(path, data: data);
+    final body = response.data ?? {};
+    final token = body['token'] as String? ?? '';
+    if (token.isEmpty) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        response: response,
+        type: DioExceptionType.badResponse,
+      );
+    }
+    return AuthSession(
+      token: token,
+      user: AuthUser(
+        id: 0,
+        email: body['user_email'] as String? ?? '',
+        displayName: body['user_display_name'] as String? ?? '',
+        nicename: body['user_nicename'] as String? ?? '',
+      ),
+    );
+  }
+
   Future<AuthSession> register({
     required String email,
     required String password,
@@ -202,7 +247,8 @@ class ChrysotileApi {
     return AuthUser.fromJson(response.data ?? {});
   }
 
-  Future<void> deleteAccount({required String password}) async {
+  /// [password] is empty for Apple/Google accounts.
+  Future<void> deleteAccount({String password = ''}) async {
     await _dio.delete<void>(
       '/auth/me',
       data: {'password': password},

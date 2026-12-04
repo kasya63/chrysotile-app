@@ -1,9 +1,11 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/categories/category_feed_screen.dart';
 import 'package:chrysotile_app/features/feed/feed_providers.dart';
 import 'package:chrysotile_app/shared/widgets/error_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 /// Fallback list of categories (chips on home cover the main flow).
 class CategoriesScreen extends ConsumerWidget {
@@ -16,9 +18,9 @@ class CategoriesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Рубрики'),
+        title: Text(context.l10n.categoriesTitle),
       ),
-      body: categories.when(
+      body: ReadableWidth(child: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorState(
           message: error.toString(),
@@ -26,7 +28,7 @@ class CategoriesScreen extends ConsumerWidget {
         ),
         data: (items) {
           if (items.isEmpty) {
-            return const Center(child: Text('Рубрики пока пусты'));
+            return Center(child: Text(context.l10n.categoriesEmpty));
           }
 
           return RefreshIndicator(
@@ -86,7 +88,7 @@ class CategoriesScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${category.count} материалов',
+                                  context.l10n.materialsCount(category.count),
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: isDark
@@ -112,7 +114,7 @@ class CategoriesScreen extends ConsumerWidget {
             ),
           );
         },
-      ),
+      )),
     );
   }
 }

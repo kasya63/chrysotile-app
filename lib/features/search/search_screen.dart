@@ -1,3 +1,4 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:chrysotile_app/core/storage/search_history_store.dart';
@@ -12,6 +13,7 @@ import 'package:chrysotile_app/shared/widgets/post_cards.dart';
 import 'package:chrysotile_app/shared/widgets/search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 const _popularQueries = [
   'Житикара',
@@ -172,7 +174,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: SafeArea(
+      body: ReadableWidth(child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -196,7 +198,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
                   Text(
-                    'Поиск',
+                    context.l10n.searchTitle,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w500,
@@ -215,7 +217,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Популярные запросы',
+                    context.l10n.searchPopular,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -257,7 +259,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Недавние',
+                          context.l10n.searchRecent,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
@@ -272,7 +274,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           textStyle: const TextStyle(fontSize: 13),
                           visualDensity: VisualDensity.compact,
                         ),
-                        child: const Text('Очистить'),
+                        child: Text(context.l10n.clear),
                       ),
                     ],
                   ),
@@ -280,7 +282,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     const SizedBox.shrink()
                   else if (_recent.isEmpty)
                     Text(
-                      'История пуста',
+                      context.l10n.searchHistoryEmpty,
                       style: TextStyle(
                         fontSize: 15,
                         color: isDark
@@ -312,7 +314,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                   const SizedBox(height: 12),
                   Text(
-                    'Результаты',
+                    context.l10n.searchResults,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -326,7 +328,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -334,7 +336,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (_query.length < 2) {
       return [
         Text(
-          'Введите минимум 2 символа',
+          context.l10n.searchMinChars,
           style: TextStyle(
             color: isDark ? AppColors.darkTextSoft : AppColors.gray,
           ),
@@ -359,7 +361,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (results == null || results.items.isEmpty) {
       return [
         Text(
-          'Ничего не найдено',
+          context.l10n.searchNothingFound,
           style: TextStyle(
             color: isDark ? AppColors.darkTextSoft : AppColors.gray,
           ),
@@ -368,7 +370,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     return [
-      ...results.items.map((post) {
+      ...inTwoColumns(context, [...results.items.map((post) {
         final bookmarked = ref.watch(isBookmarkedProvider(post.id));
         return NewsListCard(
           post: post,
@@ -382,7 +384,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             );
           },
         );
-      }),
+      })]),
       if (_loadingMore)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),

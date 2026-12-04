@@ -265,7 +265,9 @@ final class Chrysotile_Mobile_API {
 			return $served;
 		}
 
-		header( 'Cache-Control: public, max-age=300, s-maxage=300' );
+		// Cloudflare keeps feeds/articles for 60 s (cache rule "Mobile API cache 60s"):
+		// after a push hundreds of phones hit the edge, not PHP.
+		header( 'Cache-Control: public, max-age=60, s-maxage=60' );
 
 		return $served;
 	}
@@ -642,14 +644,21 @@ final class Chrysotile_Mobile_API {
 			);
 		}
 
-		$password = (string) $request->get_param( 'password' );
-		if ( '' === $password ) {
-			return new WP_REST_Response( array( 'message' => 'Укажите пароль для подтверждения.' ), 400 );
+		// Accounts made by Apple/Google sign-in have no password the user knows:
+		// for them the valid login token is the confirmation.
+		if ( apply_filters( 'chrysotile_delete_me_requires_password', true, $user_id ) ) {
+			$password = (string) $request->get_param( 'password' );
+			if ( '' === $password ) {
+				return new WP_REST_Response( array( 'message' => 'Укажите пароль для подтверждения.' ), 400 );
+			}
+
+			if ( ! wp_check_password( $password, $user->user_pass, $user_id ) ) {
+				return new WP_REST_Response( array( 'message' => 'Неверный пароль.' ), 403 );
+			}
 		}
 
-		if ( ! wp_check_password( $password, $user->user_pass, $user_id ) ) {
-			return new WP_REST_Response( array( 'message' => 'Неверный пароль.' ), 403 );
-		}
+		// Revokes Sign in with Apple, if the account used it.
+		do_action( 'chrysotile_before_delete_user', $user_id );
 
 		$avatar_id = (int) get_user_meta( $user_id, 'chrysotile_avatar_id', true );
 		if ( $avatar_id > 0 ) {
@@ -931,7 +940,7 @@ final class Chrysotile_Mobile_API {
 			$avatar_url = (string) get_avatar_url( $user_id, array( 'size' => 192 ) );
 		}
 
-		return array(
+		$data = array(
 			'id'           => $user_id,
 			'email'        => $user ? $user->user_email : '',
 			'display_name' => $user ? $user->display_name : '',
@@ -941,6 +950,9 @@ final class Chrysotile_Mobile_API {
 			'nickname'     => $user ? (string) $user->nickname : '',
 			'avatar_url'   => $avatar_url,
 		);
+
+		// Social login adds has_password / apple_linked / google_linked.
+		return (array) apply_filters( 'chrysotile_format_user', $data, $user_id );
 	}
 
 	/**

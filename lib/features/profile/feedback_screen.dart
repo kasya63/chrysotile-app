@@ -1,9 +1,11 @@
+import 'package:chrysotile_app/core/l10n/l10n.dart';
 import 'package:chrysotile_app/core/api/api_error.dart';
 import 'package:chrysotile_app/core/theme/app_theme.dart';
 import 'package:chrysotile_app/features/auth/auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:chrysotile_app/shared/widgets/readable_width.dart';
 
 class FeedbackScreen extends ConsumerStatefulWidget {
   const FeedbackScreen({super.key});
@@ -36,7 +38,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       return;
     }
     if (!_consent) {
-      setState(() => _error = 'Нужно согласие на обработку данных.');
+      setState(() => _error = context.l10n.consentRequired);
       return;
     }
 
@@ -58,7 +60,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Сообщение отправлено')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.messageSent)));
       Navigator.of(context).pop();
     } catch (error) {
       setState(() {
@@ -78,12 +80,12 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final isAuthed = user != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Обратная связь')),
-      body: ListView(
+      appBar: AppBar(title: Text(context.l10n.feedback)),
+      body: ReadableWidth(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Напишите нам',
+            context.l10n.writeToUs,
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -95,10 +97,10 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 if (!isAuthed) ...[
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(labelText: 'Имя'),
+                    decoration: InputDecoration(labelText: context.l10n.firstNameLabel),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Укажите имя';
+                        return context.l10n.firstNameRequired;
                       }
                       return null;
                     },
@@ -107,13 +109,13 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Телефон',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.phoneLabel,
                       hintText: '+7 700 000 00 00',
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Укажите телефон';
+                        return context.l10n.phoneRequired;
                       }
                       return null;
                     },
@@ -125,7 +127,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     decoration: const InputDecoration(labelText: 'Email'),
                     validator: (value) {
                       if (value == null || !value.contains('@')) {
-                        return 'Укажите корректный email';
+                        return context.l10n.emailInvalidFeedback;
                       }
                       return null;
                     },
@@ -135,13 +137,13 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Телефон',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.phoneLabel,
                       hintText: '+7 700 000 00 00',
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Укажите телефон';
+                        return context.l10n.phoneRequired;
                       }
                       return null;
                     },
@@ -151,10 +153,10 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 TextFormField(
                   controller: _messageController,
                   maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'Сообщение'),
+                  decoration: InputDecoration(labelText: context.l10n.messageLabel),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Напишите сообщение';
+                      return context.l10n.messageRequired;
                     }
                     return null;
                   },
@@ -169,9 +171,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   title: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
-                        'Я подтверждаю согласие на обработку данных и принимаю ',
-                      ),
+                      Text(context.l10n.consentText),
                       GestureDetector(
                         onTap: () => launchUrl(
                           Uri.parse(
@@ -179,9 +179,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                           ),
                           mode: LaunchMode.externalApplication,
                         ),
-                        child: const Text(
-                          'правила',
-                          style: TextStyle(
+                        child: Text(
+                          context.l10n.rulesLink,
+                          style: const TextStyle(
                             color: AppColors.blue,
                             decoration: TextDecoration.underline,
                           ),
@@ -211,14 +211,14 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Отправить'),
+                        : Text(context.l10n.send),
                   ),
                 ),
               ],
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }
